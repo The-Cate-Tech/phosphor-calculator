@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Dennis Godowsky
+[Desktop Entry]
+Type=Application
+Name=Phosphor Calculator
+GenericName=Calculator
+Comment=A simple calculator with exact arithmetic and a history tape
+Exec=phosphor-calculator
+Icon=phosphor-calculator
+Terminal=false
+Categories=Utility;Calculator;
+StartupWMClass=phosphor-calculator
+Keywords=calculator;calc;math;maths;arithmetic;percent;

@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Dennis Godowsky
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phosphor-calculator"
+version = "0.1.0"
+description = "A calculator that looks simple: exact everyday arithmetic with a history tape, in the Phosphor Modern look"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "licenses/*"]
+authors = [{ name = "Dennis Godowsky" }]
+keywords = ["calculator", "exact arithmetic", "Phosphor", "Qt"]
+dependencies = [
+    "PySide6-Essentials>=6.6",
+    "qtawesome>=1.3",  # carries the Phosphor icon font under the "ph." prefix
+]
+# The arithmetic itself (phosphor_math) uses the Python standard library only.
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/The-Cate-Tech/phosphor-calculator"
+Issues = "https://github.com/The-Cate-Tech/phosphor-calculator/issues"
+
+[project.scripts]
+phosphor-calculator = "phosphor_calculator.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+phosphor_calculator = ["assets/fonts/*", "assets/icons/*", "assets/*.svg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
