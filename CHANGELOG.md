@@ -8,8 +8,8 @@ so in bold with the decision number from [docs/DECISIONS.md](docs/DECISIONS.md).
 ### New
 
 - **Scientific keys behind one arrow** (Ctrl+T, D10): powers, square and cube roots, sine, cosine, tangent
-  and their inverses, ln, log, log₂, factorial, distance from zero, π and ℯ, the last answer, and
-  degrees or radians. Exact where an exact answer exists, 50 digits where it doesn't, and "≈" says
+  and their inverses, ln, log, factorial, distance from zero, π and ℯ, the last answer, and
+  degrees or radians. `log2(` can be typed. Exact where an exact answer exists, 50 digits where it doesn't, and "≈" says
   which (D24).
 - **Solve with steps** (Ctrl+Enter): sums, linear equations, quadratics by square roots, factoring,
   formula or completing the square, two equations with two unknowns, derivatives and integrals. Every line is
