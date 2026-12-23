@@ -8,8 +8,8 @@ import os
 import signal
 import sys
 
-from PySide6.QtCore import QSize
-from PySide6.QtGui import QIcon
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QColor, QIcon, QPalette
 from PySide6.QtWidgets import QApplication
 
 from .. import APP_ID, APP_NAME, __version__
@@ -28,13 +28,28 @@ def app_icon() -> QIcon:
     return icon
 
 
+def _dark(app: QApplication) -> None:
+    """Dark whatever the desktop's own style is: the window has one look (D34)."""
+    hints = app.styleHints()
+    if hasattr(hints, "setColorScheme"):            # Qt 6.8 and newer
+        hints.setColorScheme(Qt.ColorScheme.Dark)
+    palette = app.palette()
+    for role, colour in ((QPalette.Window, theme.STATUS_BG), (QPalette.WindowText, theme.LABEL)):
+        palette.setColor(role, QColor(colour))      # the title bar on Wayland takes these
+    app.setPalette(palette)
+
+
 def make_app(argv: list[str]) -> QApplication:
+    # GNOME leaves the title bar to the app. Qt's GNOME-style one turns white on a light desktop; this
+    # one takes our colours. Desktops that draw title bars themselves, such as KDE, are not affected.
+    os.environ.setdefault("QT_WAYLAND_DECORATION", "bradient")
     app = QApplication.instance() or QApplication(argv)
     app.setApplicationName("phosphor-calculator")
     app.setApplicationDisplayName(APP_NAME)
     app.setApplicationVersion(__version__)
     # Lets the desktop match the window to its menu entry (and so to its icon) on Wayland.
     app.setDesktopFileName(APP_ID)
+    _dark(app)
     theme.load_fonts()
     app.setStyleSheet(theme.stylesheet())
     app.setWindowIcon(app_icon())

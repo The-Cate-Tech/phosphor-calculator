@@ -15,7 +15,7 @@ import shutil
 from PySide6.QtCore import QProcess, QProcessEnvironment, QSize, QStandardPaths, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton,
     QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
 )
 
@@ -119,7 +119,9 @@ class SolveWindow(QWidget):
         row = QHBoxLayout(self.methods)
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(QLabel("Method"))
+        self._folder = ""                       # where the last one was saved
         self.method = QComboBox()
+        self.method.setSizeAdjustPolicy(QComboBox.AdjustToContents)
         self.method.setAccessibleName("Method")
         self.method.activated.connect(lambda _i: self._start(*self._asked, self.method.currentData()))
         row.addWidget(self.method)
@@ -254,11 +256,18 @@ class SolveWindow(QWidget):
             self._note("Copied as text.")
 
     def _where(self, title: str, suffix: str, kind: str) -> str:
-        folder = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
+        folders = (self._folder, QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation), os.path.expanduser("~"))
+        folder = next((f for f in folders if f and os.path.isdir(f)), "")
         name = re.sub(r"[^A-Za-z0-9]+", " ", self.solution.kind).strip()
         path, _ = QFileDialog.getSaveFileName(self, title, os.path.join(folder, f"{name}{suffix}"), f"{kind} (*{suffix})")
         if path and not path.lower().endswith(suffix):
             path += suffix
+            # The dialog asked about the name without the ending, so it could not warn about this one.
+            if os.path.exists(path) and QMessageBox.question(
+                    self, title, f"{os.path.basename(path)} is already there. Replace it?") != QMessageBox.Yes:
+                return ""
+        if path:
+            self._folder = os.path.dirname(path)
         return path
 
     def _save(self, path: str, how) -> bool:

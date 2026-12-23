@@ -35,6 +35,9 @@ def test_solves_and_switches_method(app, solve):
     assert solve.go_button.text() == "Stop"
     wait(app, solve)
     assert solve.solution.kind == "Quadratic equation" and solve.methods.isVisible()
+    app.processEvents()
+    for i in range(solve.method.count()):            # "Factoring" was cut to "Factorin", seen on GNOME
+        assert solve.method.width() >= solve.method.fontMetrics().horizontalAdvance(solve.method.itemText(i)) + 38
     solve.method.setCurrentIndex(solve.method.findData("formula"))
     solve.method.activated.emit(solve.method.currentIndex())
     wait(app, solve)
@@ -88,3 +91,21 @@ def test_pdf_and_document(app, tmp_path):
         objects = [n for n in z.namelist() if n.startswith("Object ") and n.endswith("content.xml")]
         assert len(objects) >= 6 and b"StarMath 5.0" in z.read(objects[0])
         assert len([n for n in z.namelist() if n.startswith("ObjectReplacements/")]) == len(objects)
+
+
+def test_saving_never_replaces_a_file_without_asking(app, solve, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog, QMessageBox
+    solve.solve("2x=6")
+    wait(app, solve)
+    asked, starts = [], []
+    def dialog(_parent, _title, start, _kind):
+        starts.append(start)
+        return str(tmp_path / "work"), ""                       # typed without ".pdf"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", dialog)
+    monkeypatch.setattr(QMessageBox, "question", lambda *a: asked.append(a[2]) or QMessageBox.No)
+    solve.save_pdf()
+    assert (tmp_path / "work.pdf").exists() and not asked
+    (tmp_path / "work.pdf").write_bytes(b"mine")
+    solve.save_pdf()
+    assert asked and (tmp_path / "work.pdf").read_bytes() == b"mine"
+    assert starts[1].startswith(str(tmp_path))                   # opens where the last one was saved

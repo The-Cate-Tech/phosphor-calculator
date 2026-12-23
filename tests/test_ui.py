@@ -4,7 +4,7 @@
 
 from fractions import Fraction as F
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtTest import QTest
 
@@ -214,10 +214,14 @@ def test_history_persists_and_clears(window, app, own_folders):
 
 def test_the_arrow_opens_and_is_remembered(window, app):
     assert not window.panel.isVisible() and not window.settings["scientific_open"]
-    narrow = window.width()
+    assert window.width() == 376                       # not shrunk to its smallest while starting
     window.arrow.click()
     app.processEvents()
-    assert window.panel.isVisible() and window.width() > narrow
+    assert window.panel.isVisible() and window.width() == 676
+    window.arrow.click()
+    app.processEvents()
+    assert window.width() == 376
+    window.arrow.click()
     window.close()
     again = MainWindow()
     again.show()
@@ -393,6 +397,16 @@ def test_the_credit_line_is_whole_at_every_width(window, app):
         window.resize(width, 700)
         app.processEvents()
         assert QFontMetricsF(window.credit.font()).horizontalAdvance(window.credit.text()) <= window.credit.width() + 1
+
+
+def test_the_right_click_menu_has_normal_text(window, app):
+    from PySide6.QtGui import QContextMenuEvent
+    from PySide6.QtWidgets import QMenu
+    app.sendEvent(window.entry, QContextMenuEvent(QContextMenuEvent.Mouse, QPoint(5, 5), QPoint(50, 50)))
+    app.processEvents()
+    menu = next(m for m in window.entry.findChildren(QMenu) if m.isVisible())
+    assert menu.fontInfo().pixelSize() == 13            # it had the display's 34, seen on GNOME
+    menu.close()
 
 
 def test_window_and_about(window, app):

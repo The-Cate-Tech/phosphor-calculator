@@ -15,7 +15,10 @@ umask 022; chmod 755 "$W"
 DOC="$W/usr/share/doc/phosphor-calculator"; mkdir -p "$DOC" "$W/DEBIAN" "$SRC/dist"
 install -m644 "$SRC/packaging/deb/copyright" "$SRC/README.md" "$SRC/THIRD-PARTY.md" "$SRC/TRADEMARKS.md" \
     "$SRC/docs/PRIVACY.md" "$DOC/"
-gzip -9nc "$SRC/CHANGELOG.md" > "$DOC/changelog.gz"
+install -m644 "$SRC/CHANGELOG.md" "$DOC/NEWS.md"
+WHEN="$(sed -n "s/^## $V (\([0-9-]*\).*/\1/p" "$SRC/CHANGELOG.md")"
+printf 'phosphor-calculator (%s) stable; urgency=medium\n\n  * What changed is in NEWS.md in this folder.\n\n -- Dennis Godowsky <328848235+The-Cate-Tech@users.noreply.github.com>  %s\n' \
+    "$V" "$(LC_ALL=C date -uR -d "$WHEN")" | gzip -9n > "$DOC/changelog.gz"
 sed -e "s/@VERSION@/$V/" -e "s/@SIZE@/$(du -sk "$W/usr" | cut -f1)/" "$SRC/packaging/deb/control" > "$W/DEBIAN/control"
 install -m755 "$SRC/packaging/deb/postinst" "$SRC/packaging/deb/prerm" "$W/DEBIAN/"
 ( cd "$W" && find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums )

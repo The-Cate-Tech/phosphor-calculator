@@ -48,7 +48,8 @@ def main() -> None:
                                     "changes copyright 2026 Dennis Godowsky",
                        "licenseDescription": "SIL Open Font License 1.1", "licenseInfoURL": "https://openfontlicense.org"})
     fb.setupOS2(sTypoAscender=inter["OS/2"].sTypoAscender, sTypoDescender=inter["OS/2"].sTypoDescender,
-                usWinAscent=inter["OS/2"].usWinAscent, usWinDescent=inter["OS/2"].usWinDescent)
+                usWinAscent=inter["OS/2"].usWinAscent, usWinDescent=inter["OS/2"].usWinDescent,
+                fsType=0)      # free to embed anywhere, as the OFL says
     fb.setupPost()
     fb.font["head"].created = fb.font["head"].modified = 3880000000      # the same file every time
     fb.font.recalcTimestamp = False

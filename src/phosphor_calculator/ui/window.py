@@ -121,7 +121,8 @@ class MainWindow(QWidget):
         QShortcut(QKeySequence("Ctrl+T"), self, activated=self.toggle_scientific)
         QShortcut(QKeySequence("Ctrl+Return"), self, activated=self.open_solver)
         self.resize(376, 700)
-        self._show_scientific(self.settings["scientific_open"], resize=not self.settings["geometry"])
+        on = self.settings["scientific_open"]
+        self._show_scientific(on, resize=on and not self.settings["geometry"])
         if self.settings["geometry"]:
             self.restoreGeometry(QByteArray.fromHex(self.settings["geometry"].encode("ascii", "ignore")))
         if self.settings["phosphor_link"]:
@@ -339,9 +340,10 @@ class MainWindow(QWidget):
         words = "Hide the scientific keys" if on else "Show the scientific keys"
         self.arrow.setToolTip(f"{words} (Ctrl+T)")
         self.arrow.setAccessibleName(words)
-        self.setMinimumSize(620 if on else 336, 570)
+        width = self.width() + (PANEL_WIDTH if on else -PANEL_WIDTH)
+        self.setMinimumSize(620 if on else 336, 570)           # this can widen the window by itself
         if resize and not (self.isMaximized() or self.isFullScreen()):
-            self.resize(max(self.minimumWidth(), self.width() + (PANEL_WIDTH if on else -PANEL_WIDTH)), self.height())
+            self.resize(max(self.minimumWidth(), width), self.height())
 
     def _set_degrees(self, on: bool) -> None:
         self.settings["degrees"] = on

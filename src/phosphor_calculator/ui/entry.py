@@ -85,7 +85,7 @@ class Entry(QLineEdit):
         if chosen != self._px:
             self._px = chosen
             # a widget's own style sheet outranks the application's, which fixes the base size
-            self.setStyleSheet(f"font-size: {chosen}px;")
+            self.setStyleSheet(f"QLineEdit {{ font-size: {chosen}px; }}")   # named, or the right-click menu gets it too
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)

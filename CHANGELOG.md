@@ -7,11 +7,11 @@ so in bold with the decision number from [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ### New
 
-- **Scientific keys behind one arrow** (D10): powers, square and cube roots, sine, cosine, tangent
+- **Scientific keys behind one arrow** (Ctrl+T, D10): powers, square and cube roots, sine, cosine, tangent
   and their inverses, ln, log, log₂, factorial, distance from zero, π and ℯ, the last answer, and
   degrees or radians. Exact where an exact answer exists, 50 digits where it doesn't, and "≈" says
   which (D24).
-- **Solve with steps** (Ctrl+T): sums, linear equations, quadratics by factoring, formula or
+- **Solve with steps** (Ctrl+Enter): sums, linear equations, quadratics by factoring, formula or
   completing the square, two equations with two unknowns, derivatives and integrals. Every line is
   checked before it is shown (D26). When there is no honest working to show, it gives the checked
   answer and says so.
@@ -39,6 +39,9 @@ so in bold with the decision number from [docs/DECISIONS.md](docs/DECISIONS.md).
 - Typing inside a result wiped it instead of editing it.
 - A long run of minus signs (about a thousand) crashed the sum.
 - Long explanations of what is wrong were cut off.
+- The window opened at its smallest width instead of its normal one.
+- The right-click menu had the display's very large text.
+- A white title bar on GNOME when the desktop is in its light style (D34).
 - `install.sh` could say system libraries were missing when they weren't, went on when they were,
   and did not check that the result works. It does now.
 

@@ -123,9 +123,9 @@ QPushButton#example {{ background: transparent; border: 1px solid {PANEL_EDGE}; 
 QPushButton#example:hover {{ border-color: {ACCENT}; color: {HOVER_FG}; }}
 QLabel#solveMessage {{ color: {AMBER}; font-size: 14px; }}
 QScrollArea#sheet {{ background: {PANEL_BG}; border: none; }}
-QComboBox {{ background: {BTN}; border: 1px solid {BTN_EDGE}; border-radius: 8px; padding: 8px 10px; color: {LABEL}; }}
+QComboBox {{ background: {BTN}; border: 1px solid {BTN_EDGE}; border-radius: 8px; padding: 8px 30px 8px 10px; color: {LABEL}; }}
 QComboBox:hover {{ border-color: {ACCENT}; }}
-QComboBox::drop-down {{ border: none; width: 22px; }}
+QComboBox::drop-down {{ subcontrol-origin: border; subcontrol-position: center right; border: none; width: 28px; }}
 QComboBox::down-arrow {{ image: url("{(ASSETS / 'caret.svg').as_posix()}"); width: 12px; height: 12px; }}
 QComboBox QAbstractItemView {{ background: {PANEL_FACE}; border: 1px solid {PANEL_EDGE}; selection-background-color: {SELECT_BG}; color: {LABEL}; }}
 

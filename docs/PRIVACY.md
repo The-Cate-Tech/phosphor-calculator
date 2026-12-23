@@ -37,7 +37,7 @@ Both follow `XDG_CONFIG_HOME` and `XDG_DATA_HOME`. The Flatpak keeps them under
 `~/.var/app/io.github.the_cate_tech.PhosphorCalculator/`. Problems you type into "Solve with steps"
 are not stored.
 
-"Open in Doc-Docs" writes the document into your Documents folder, so you can find it again. A saved PDF or document holds the problem,
+Files are written only where you choose in the save dialog. A saved PDF or document holds the problem,
 the working and the program's name and version. It does not hold your name or your computer's.
 
 ## The solver's own process

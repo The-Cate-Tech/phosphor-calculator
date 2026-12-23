@@ -81,7 +81,7 @@ the calculator start blank; it is one line in `store.py`.
 ## D10. One arrow on the edge opens the scientific keys
 
 0.1.0 had no arrow, because a control that does nothing is clutter. 0.2.0 has it: one narrow
-arrow on the left edge of the keypad. It opens a panel beside the keys; the everyday keys do not
+arrow on the right edge of the keypad. It opens a panel beside the keys; the everyday keys do not
 move or change. The window grows by the panel's width and shrinks back. The state is remembered.
 
 ## D11. Commas are thousands separators only when well-formed
@@ -258,3 +258,12 @@ from one place in the code, so the version can't fall behind.
 Known, and left alone in 0.2.0. Merging two histories needs rules about memory and order that
 nobody has asked for. Running a second copy is unusual for a calculator, and nothing is damaged:
 the file is replaced whole.
+
+## D34. The title bar is ours on Wayland
+
+GNOME on Wayland leaves the title bar to each app. Qt has two to choose from. The GNOME-style one
+follows the desktop's light or dark setting whatever the app asks for, so on a light desktop it was
+a white bar over a dark calculator (seen in GNOME 49 on Rocky 10.3). P-Calc uses the other, which
+takes the app's colours. The cost: square corners, and minimize and maximize buttons even where
+GNOME is set to hide them. `QT_WAYLAND_DECORATION=adwaita phosphor-calculator` brings the other one
+back. KDE and X11 draw their own title bars and ignore all of this.
