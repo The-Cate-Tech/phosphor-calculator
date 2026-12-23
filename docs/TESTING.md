@@ -1,61 +1,62 @@
 # Testing
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-QT_QPA_PLATFORM=offscreen python -m pytest -q
+make test
 ```
 
-The suite runs headless. It never touches your real settings or history: every test gets
-its own temporary `XDG_CONFIG_HOME` and `XDG_DATA_HOME` (`tests/conftest.py`).
+327 tests, without a screen. They never touch your settings or history: each gets folders of its
+own (`tests/conftest.py`).
 
-Screenshots: `python scripts/screenshots.py [folder]`. Icon PNGs: `python scripts/render_icons.py`.
+## Tested for 0.2.0, on 2026-12-23
 
-## What the tests cover (0.1.0)
+Everything here ran in containers: the distribution's real userland, on the kernel of the machine
+that built it. A container is not a virtual machine and not your computer. What that leaves out is
+listed below, plainly.
 
-160 tests, all passing on 2026-12-18 (Ubuntu 24.04 container, Python 3.13.18, PySide6 6.12.1).
-A clean, non-editable `pip install .` into a fresh virtual environment was also checked: it
-starts, loads the icon and the Inter font, and works out 0.1 + 0.2 = 0.3.
+| | Rocky 10.3 | RHEL 10.3 (UBI) | Fedora 45 | Debian 13 | Arch |
+|---|---|---|---|---|---|
+| all 327 tests | yes, Python 3.12 | no | yes, Python 3.15 | yes, Python 3.13, and with Debian's own Qt 6.8 | yes, Python 3.14 |
+| `install.sh`, self-test, uninstall | yes | no | yes | yes | yes |
+| self-test with networking removed (`unshare -rn`) | yes | no | yes | yes | yes |
+| its package on a clean system: install, self-test, remove | RPM | RPM, see below | RPM | .deb | PKGBUILD |
 
-- **Arithmetic** (`test_basic.py`): the brief's 0.1 + 0.2 = 0.3; order of operations;
-  brackets; implicit multiplication; unary signs; phone-style percent; thousands commas
-  accepted only when well-formed; powers of ten; errors with a reason and a position;
-  size limits on pasted input; no `eval`, `exec` or `compile` in the engine.
-- **Formatting** (`test_formatting.py`): terminating results in full, non-terminating
-  rounded half-even to 16 significant digits, grouping, the fraction line, very large and
-  very small results.
-- **Window** (`test_ui.py`), driven through Qt's offscreen platform: keypad, keyboard
-  mapping (`*` `/` `-` `x`), Enter and `=`, Esc, backspace, new-sum-after-result, carrying
-  on from a result, exact carry-over of 1/3, tape reuse, memory keys, history persistence
-  across windows, switching history off, grouping toggle, copy and paste.
-- **Rules** (`test_no_network.py`, `test_headers.py`, `test_icons.py`, `test_icon_art.py`,
-  `test_packaging.py`): no networking import anywhere; SPDX and copyright lines on every
-  file; every `ph.` icon name exists; icons are plain SVG and the PNGs match the SVGs;
-  version, desktop file and metainfo agree with each other.
+All tests also pass on Python 3.10 and 3.11.
+
+- **The RPM was built on Rocky 10.3 with no network.** Its store listing passes `appstreamcli`,
+  `desktop-file-validate` and the suite's `phosphor-packages audit`, except for the pictures, which
+  can only be fetched once this repository is public.
+- **RHEL**: Red Hat's free UBI image leaves out a few libraries that RHEL's AppStream has
+  (libxcb-cursor and its neighbours), so those came from Rocky. The rest was Red Hat's.
+- **In a real GNOME session** (Wayland, no monitor attached, driven by simulated keys and clicks):
+  the RPM in GNOME 49 on Rocky 10.3 and in GNOME 51 on Fedora 45; the AppImage and the Flatpak on
+  Fedora 45. Typing, the menu, the right-click menu, the arrow, solving, GNOME's own save dialog,
+  the Phosphor link, closing and reopening, a 1366×768 screen, 200% size, and X11 through Xwayland.
+- **The Flatpak** was built from its pinned sources and passes the self-test inside its sandbox.
+- **Random input**: 180,000 random sums and 3,400 random problems for the step solver, no crash and
+  no wrong line; 4,000 scientific answers compared with the C library, no difference.
+- **Exported documents** were opened in LibreOffice with and without its formula editor.
+
+## What GNOME showed that the automated tests had not
+
+A white title bar over the dark window, a window that started at its smallest width, a scientific
+panel that opened far too wide, a right-click menu in giant letters, and a cut-off word in the
+Method box. All fixed, and all but the title bar now have a test.
 
 ## What has NOT been tested
 
-Said plainly, because a green test run on a build container is not the same as working on
-your desktop.
+- **A real computer.** No physical screen, graphics card, touch screen or fractional scaling.
+- **SELinux enforcing.** Containers here have none. The package's libraries were checked for the two
+  things SELinux usually objects to (text relocations and executable stacks) and have neither.
+- **KDE Plasma** and any other desktop than GNOME.
+- **GNOME Software**: how the listing looks and installs from there.
+- **The real Phosphor Doc-Docs** opening a document from here, and Phosphor using the link.
+- **A screen reader.** Every key has a spoken name; nobody has listened to it.
+- **A real European keyboard.** The number pad's comma is taken as a decimal point (tested with a
+  simulated key). A comma typed on the main keys still only separates thousands (D11).
+- **Rocky, RHEL or Alma 9 and older, and ARM.** Not supported by the packages.
 
-- **Not run on Rocky Linux 10, RHEL 10 or Fedora.** Everything above ran in an Ubuntu
-  24.04 container with Python 3.13 and PySide6 6.12.1, offscreen.
-- **Not run on Debian or Arch.**
-- **No real display.** Rendering was checked through offscreen screenshots only: no
-  Wayland session, no X11 session, no HiDPI screen, no KDE or GNOME panel.
-- **`install.sh` has not been run end to end** on any distribution. It is syntax-checked
-  with `bash -n` and nothing more.
-- **The .desktop file and metainfo are not validated** with `desktop-file-validate` or
-  `appstreamcli` (neither tool is in the build container).
-- **No AppImage, Flatpak or tarball has been built.** Those are step 6.
-- **Scientific mode, worked steps, the model plug-in and reading files do not exist yet**,
-  so two of the brief's required tests (wrong model output still shows the engine's
-  numbers; a misread equation cannot be solved unconfirmed) have nothing to test until
-  steps 4 and 5.
-- **Python 3.10, 3.11 and 3.12** are claimed by `requires-python` but only 3.13 was run.
-- **Accessibility with a screen reader** was not tried; buttons carry accessible names.
-- **shellcheck** was not run on `install.sh` (not in the build container).
-- **The icon has not been seen on a real KDE or GNOME panel**, only rendered by Qt.
+## Checking a package yourself
 
-When the GitHub Actions workflow (`.github/workflows/tests.yml`) first runs after the
-push, the container rows above become real evidence, and this list gets shorter.
+`phosphor-calculator --selftest` works out sums, solves a problem, draws the window without showing
+it, makes a PDF and a document, and says "all fine". It uses a temporary folder and touches nothing
+of yours.

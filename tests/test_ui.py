@@ -409,6 +409,14 @@ def test_the_right_click_menu_has_normal_text(window, app):
     menu.close()
 
 
+def test_the_number_pads_comma_is_a_decimal_point(window):
+    QTest.keyClicks(window.entry, "1")
+    QTest.keyClick(window.entry, Qt.Key_Comma, Qt.KeypadModifier)
+    QTest.keyClicks(window.entry, "5*2")
+    window.equals()
+    assert window.entry.text() == "3"
+
+
 def test_window_and_about(window, app):
     assert window.windowTitle() == "Phosphor Calculator"
     assert not window.windowIcon().isNull()

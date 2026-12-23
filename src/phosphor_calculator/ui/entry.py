@@ -280,6 +280,9 @@ class Entry(QLineEdit):
             self.type_text(text)               # anything else printable is ignored, not typed
 
     def keyPressEvent(self, event) -> None:
+        if event.text() == "," and event.modifiers() & Qt.KeypadModifier:
+            self.type_text(".")                    # the decimal key on many European number pads
+            return
         key, text = event.key(), event.text()
         mods = event.modifiers() & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)
         if key in (Qt.Key_Return, Qt.Key_Enter) and not mods:

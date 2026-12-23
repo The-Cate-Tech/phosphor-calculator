@@ -27,6 +27,7 @@ so in bold with the decision number from [docs/DECISIONS.md](docs/DECISIONS.md).
 
 - **Open brackets are closed for you** when you press Enter (D30). 0.1.0 called that an error.
 - Ctrl+C copies the result when nothing is selected.
+- The comma on a European number pad is a decimal point.
 
 ### Fixed
 
