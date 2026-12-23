@@ -28,7 +28,9 @@ EXACT_TEXT_LIMIT = 400       # an exact value longer than this is not written to
 DEFAULTS = {
     "keep_history": True,     # write the tape to disk (D9)
     "group_digits": True,     # show 1,000 instead of 1000
-    "scientific_open": False, # the arrow's state; used from 0.2 (D10)
+    "scientific_open": False, # the arrow's state (D10)
+    "degrees": True,          # angles: degrees, or radians when False
+    "phosphor_link": False,   # let Phosphor ask for sums over the local socket (D28)
     "geometry": "",
 }
 
@@ -50,6 +52,7 @@ def _read(path: Path) -> dict:
 
 
 def _write(path: Path, data: dict) -> bool:
+    tmp = ""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
@@ -58,7 +61,12 @@ def _write(path: Path, data: dict) -> bool:
         os.chmod(tmp, 0o600)
         os.replace(tmp, path)
         return True
-    except OSError:
+    except OSError:                       # disk full, read-only home: carry on without saving
+        if tmp:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
         return False
 
 
@@ -93,15 +101,18 @@ def _from_text(text) -> Fraction | None:
 
 @dataclass
 class Line:
-    """One line of the tape: what was typed and what it came to, exactly."""
+    """One line of the tape: what was typed and what it came to."""
     expr: str
     value: Fraction
+    exact: bool = True       # False: a 50-digit value of something with no exact form (√2)
+    radians: bool = False    # worked out with angles in radians, and it matters to this sum
 
 
 @dataclass
 class Tape:
     lines: list[Line] = field(default_factory=list)
     memory: Fraction | None = None
+    memory_exact: bool = True
 
 
 def load_tape() -> Tape:
@@ -112,18 +123,22 @@ def load_tape() -> Tape:
             continue
         value = _from_text(item.get("value"))
         if value is not None and len(item["expr"]) <= 2000:
-            tape.lines.append(Line(item["expr"], value))
+            tape.lines.append(Line(item["expr"], value, item.get("close") is not True, item.get("radians") is True))
     tape.lines = tape.lines[-HISTORY_LIMIT:]
     tape.memory = _from_text(raw.get("memory"))
+    tape.memory_exact = raw.get("memory_close") is not True
     return tape
 
 
 def save_tape(tape: Tape) -> bool:
-    lines = [{"expr": ln.expr, "value": _to_text(ln.value)} for ln in tape.lines[-HISTORY_LIMIT:]
+    lines = [{"expr": ln.expr, "value": _to_text(ln.value), **({} if ln.exact else {"close": True}),
+              **({"radians": True} if ln.radians else {})} for ln in tape.lines[-HISTORY_LIMIT:]
              if len(_to_text(ln.value)) <= EXACT_TEXT_LIMIT]
     data: dict = {"version": 1, "lines": lines}
     if tape.memory is not None and len(_to_text(tape.memory)) <= EXACT_TEXT_LIMIT:
         data["memory"] = _to_text(tape.memory)
+        if not tape.memory_exact:
+            data["memory_close"] = True
     return _write(data_dir() / "history.json", data)
 
 

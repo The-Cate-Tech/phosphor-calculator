@@ -11,7 +11,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-FONT = '"Inter", "Noto Sans", "Cantarell", "DejaVu Sans", sans-serif'
+# Phosphor Signs holds the two signs Inter lacks: \u212f and \u221b (scripts/make-signs-font.py)
+FAMILIES = ["Inter", "Phosphor Signs", "Noto Sans", "Cantarell", "DejaVu Sans", "sans-serif"]
+FONT = ", ".join(f'"{f}"' if f != "sans-serif" else f for f in FAMILIES)
 
 PANEL_BG = "#0d0f13"
 PANEL_FACE = "#171a21"
@@ -100,6 +102,32 @@ QPushButton#key[role="mem"]:pressed {{ background: {SELECT_BG}; border-color: {A
 QPushButton#key[role="equals"] {{ background: {SELECT_BG}; border-color: {ACCENT}; color: {HOVER_FG}; font-size: 26px; }}
 QPushButton#key[role="equals"]:hover {{ background: #2c3c5a; }}
 QPushButton#key[role="equals"]:pressed {{ background: {ACCENT}; color: {PANEL_BG}; }}
+
+QPushButton#key[role="sci"] {{ background: transparent; color: {LABEL}; font-size: 17px; }}
+QPushButton#key[role="sci"]:hover {{ background: {PANEL_FACE}; color: {HOVER_FG}; border-color: {BTN_EDGE}; }}
+QPushButton#key[role="sci"]:pressed {{ background: {SELECT_BG}; border-color: {ACCENT}; }}
+QPushButton#key[role="steps"] {{ background: {BTN}; color: {ACCENT}; font-size: 16px; font-weight: 600; }}
+QPushButton#key[role="steps"]:hover {{ border-color: {ACCENT}; color: {HOVER_FG}; }}
+QToolButton#arrow {{ background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 0; }}
+QToolButton#arrow:hover {{ background: {PANEL_FACE}; border-color: {PANEL_EDGE}; }}
+QPushButton#angle {{ background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 0; color: {DIM}; font-weight: 600; }}
+QPushButton#angle:hover {{ color: {HOVER_FG}; }}
+QPushButton#angle:checked {{ background: {SELECT_BG}; border-color: {BTN_EDGE}; color: {HOVER_FG}; }}
+QLabel#credit {{ color: {DIM}; font-size: 10px; background: transparent; }}
+
+/* solve with steps */
+QLineEdit#problem {{ background: {INPUT_BG}; border: 1px solid {PANEL_EDGE}; border-radius: 8px; padding: 8px 10px; color: {HOVER_FG}; font-size: 17px; selection-background-color: {SELECT_BG}; }}
+QLineEdit#problem:focus {{ border-color: {ACCENT}; }}
+QPushButton#primary {{ background: {SELECT_BG}; border-color: {ACCENT}; color: {HOVER_FG}; padding: 9px 14px; border-radius: 8px; font-weight: 600; }}
+QPushButton#example {{ background: transparent; border: 1px solid {PANEL_EDGE}; border-radius: 14px; padding: 6px 16px; color: {LABEL}; font-size: 14px; }}
+QPushButton#example:hover {{ border-color: {ACCENT}; color: {HOVER_FG}; }}
+QLabel#solveMessage {{ color: {AMBER}; font-size: 14px; }}
+QScrollArea#sheet {{ background: {PANEL_BG}; border: none; }}
+QComboBox {{ background: {BTN}; border: 1px solid {BTN_EDGE}; border-radius: 8px; padding: 8px 10px; color: {LABEL}; }}
+QComboBox:hover {{ border-color: {ACCENT}; }}
+QComboBox::drop-down {{ border: none; width: 22px; }}
+QComboBox::down-arrow {{ image: url("{(ASSETS / 'caret.svg').as_posix()}"); width: 12px; height: 12px; }}
+QComboBox QAbstractItemView {{ background: {PANEL_FACE}; border: 1px solid {PANEL_EDGE}; selection-background-color: {SELECT_BG}; color: {LABEL}; }}
 
 QScrollBar:vertical {{ background: {PANEL_BG}; width: 8px; margin: 0; }}
 QScrollBar::handle:vertical {{ background: {PANEL_EDGE}; min-height: 24px; border-radius: 4px; }}

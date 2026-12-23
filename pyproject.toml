@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phosphor-calculator"
-version = "0.1.0"
+version = "0.2.0"
 description = "A calculator that looks simple: exact everyday arithmetic with a history tape, in the Phosphor Modern look"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -17,8 +17,10 @@ keywords = ["calculator", "exact arithmetic", "Phosphor", "Qt"]
 dependencies = [
     "PySide6-Essentials>=6.6",
     "qtawesome>=1.3",  # carries the Phosphor icon font under the "ph." prefix
+    "mpmath>=1.3",     # 50-digit trig, logs and roots
+    "sympy>=1.12",     # the algebra behind worked steps
 ]
-# The arithmetic itself (phosphor_math) uses the Python standard library only.
+# Everyday arithmetic (phosphor_math.basic) uses the Python standard library only.
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

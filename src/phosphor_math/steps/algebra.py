@@ -128,7 +128,7 @@ def _answers(x, roots, dec):
 def _factor(steps, line, eq, x, a, b, c, roots, dec):
     X = x.name
     if c == 0 and b == 0:
-        steps.append((f"Only 0 squared is 0", mk.row(X, EQ, "0"), None))
+        steps.append(("Only 0 squared is 0", mk.row(X, EQ, "0"), None))
         return
     if c == 0:
         g = gcd(a, b)
@@ -286,7 +286,7 @@ def system(eqs, xs, dec):
                              EQ, show(C, dec)), None))
         steps.append((f"Solve for {second.name}", mk.row(second.name, EQ, show(rest / fb, dec)), sp.Eq(second, sv, evaluate=False)))
     # an equation that already has only one letter
-    for i, (A, B, C) in enumerate(rows):
+    for i, (A, B, _C) in enumerate(rows):
         if A == 0 or B == 0:
             first, fv = (y, Y) if A == 0 else (x, X)
             second, sv = (x, X) if first is y else (y, Y)

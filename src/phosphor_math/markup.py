@@ -128,8 +128,10 @@ def _atoms(text: str) -> list[tuple[str, str]]:
             fn = next((f for f in _FUNCS if text.startswith(f, i)), None)
             j = i + len(fn) if fn else j
             word = text[i:].split(" ")[0]
-            if not fn and len(word) > 2 and word.isalpha():
-                j = i + len(word)
+            if not fn and (len(word) > 2 or word in ("or", "to")) and word.isalpha():
+                out.append(("w", word))
+                i += len(word)
+                continue
             out.append(("i", text[i:j]))
         else:
             out.append(("o", c))
@@ -140,7 +142,8 @@ def _atoms(text: str) -> list[tuple[str, str]]:
 def to_mathml(m) -> str:
     """The inside of a <math> element (presentation MathML)."""
     if isinstance(m, str):
-        return "".join({"n": "<mn>{}</mn>", "i": "<mi>{}</mi>", "o": "<mo>{}</mo>"}[k].format(escape(t))
+        return "".join({"n": "<mn>{}</mn>", "i": "<mi>{}</mi>", "o": "<mo>{}</mo>",
+                         "w": "<mtext>\u00a0{}\u00a0</mtext>"}[k].format(escape(t))
                        for k, t in _atoms(m))
     kind, args = m[0], [f"<mrow>{to_mathml(a)}</mrow>" for a in m[1:]]
     if kind == "row":
@@ -166,6 +169,8 @@ def to_starmath(m) -> str:
                 if s in ("times", "div", "cdot", "=", "approx", "<>") and prev == "o":
                     s = "{} " + s
                 parts.append(s)
+            elif k == "w":
+                parts.append(f'" {t} "')
             else:
                 parts.append(f'"{t}"' if len(t) > 1 and k == "i" and t not in ("sin", "cos", "tan", "ln", "log",
                                                                               "sinh", "cosh", "tanh") else t)

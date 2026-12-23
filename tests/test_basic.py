@@ -53,7 +53,7 @@ def test_percent_is_phone_style(text, want):
     ("1..2", "one decimal point"), ("1.2.3", "one decimal point"), (".", "digit beside"),
     ("1,5", "thousands"), ("1,00", "thousands"), ("12,34,567", "thousands"), ("1,0000", "thousands"),
     ("2 + a", "basic mode"), ("sin(1)", "basic mode"), ("0.1 + 0.2 =", "="), ("2 ^ 3", "does not belong"),
-    ("1e", "power of ten"), ("1e+", "power of ten"), ("%", "missing before"), ("2 $ 3", "does not belong"),
+    ("1e4500", "too large"), ("1e", "power of ten"), ("1e+", "power of ten"), ("%", "missing before"), ("2 $ 3", "does not belong"),
     (")", "no ( before"), ("__import__('os')", "does not belong"),
 ])
 def test_what_cannot_be_worked_out_says_why(text, part):

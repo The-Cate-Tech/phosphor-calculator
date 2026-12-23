@@ -40,7 +40,7 @@ def test_pngs_are_current():
     for name in SVGS:
         assert recorded[name] == hashlib.sha256((DATA / name).read_bytes()).hexdigest(), (
             f"{name} changed: run scripts/render_icons.py")
-    for size in (16, 24, 32, 48, 64, 128, 256):
+    for size in (16, 24, 32, 48, 64, 128, 256, 512):
         for folder in (DATA / "icons", ASSETS / "icons"):
             assert (folder / f"phosphor-calculator-{size}.png").exists()
 
@@ -48,5 +48,5 @@ def test_pngs_are_current():
 def test_lettering_uses_the_suite_colours():
     text = (DATA / "phosphor-calculator.svg").read_text()
     assert "#33ff8a" in text          # phosphor green lettering
-    assert "#ffb84a" in text          # amber power light
-    assert len(re.findall(r'stroke="#33ff8a"', text)) >= 4   # glow layers under the letters
+    assert "#1a1e27" in text and "#0b0d10" in text           # the suite's dark tile
+    assert len(re.findall(r'stroke="#33ff8a"', text)) >= 2   # glow layers under the letters

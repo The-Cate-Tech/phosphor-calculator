@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Dennis Godowsky
 """No telemetry, no update checks, no network code (the brief's rule).
 
-Step 5 will add ONE module that may talk to a model over loopback; it goes in ALLOWED with
-its reason in docs/PRIVACY.md. Until then the list is empty and nothing may import these.
+One file may import `socket`: link.py, for the Phosphor link. It is held to AF_UNIX, a socket
+FILE that only its owner can open and no network can reach (docs/PRIVACY.md, D28).
 """
 
 import ast
@@ -18,7 +18,7 @@ BANNED = {
 }
 BANNED_QT = {"QtNetwork", "QtWebSockets", "QtWebEngineCore", "QtWebEngineWidgets", "QtWebChannel",
              "QtNetworkAuth", "QtBluetooth", "QtNfc", "QtRemoteObjects", "QtPositioning"}
-ALLOWED: set[str] = set()   # relative paths under src/ that may import networking
+ALLOWED = {"src/phosphor_calculator/link.py"}
 
 
 def _imports(path: Path):
@@ -49,16 +49,28 @@ def test_source_imports_no_networking():
     assert not bad, bad
 
 
-def test_dependencies_are_only_qt_and_icons():
-    import tomllib
-    data = tomllib.loads((ROOT / "pyproject.toml").read_text())
-    deps = [re.match(r"[A-Za-z0-9_.-]+", d).group(0) for d in data["project"]["dependencies"]]
-    assert sorted(d.lower() for d in deps) == ["pyside6-essentials", "qtawesome"]
+def test_the_link_can_only_make_a_socket_file():
+    text = (ROOT / "src/phosphor_calculator/link.py").read_text()
+    imports = {n for n in _imports(ROOT / "src/phosphor_calculator/link.py") if set(n.split(".")) & BANNED}
+    assert imports == {"socket"}
+    code = re.sub(r'""".*?"""', "", text, flags=re.S)
+    assert "AF_INET" not in code and "create_connection" not in code and "create_server" not in code
+    assert len(re.findall(r"socket\.socket\(", code)) == len(re.findall(r"socket\.socket\(socket\.AF_UNIX", code)) > 0
 
 
-def test_basic_engine_is_standard_library_only():
-    """phosphor_math is shared with other suite apps: it must not pull in Qt or anything else."""
-    allowed = {"__future__", "fractions", "hashlib", "phosphor_math"}
-    for path in (ROOT / "src" / "phosphor_math").glob("*.py"):
+def test_dependencies_are_the_ones_we_read():
+    text = (ROOT / "pyproject.toml").read_text()
+    block = re.search(r"^dependencies = \[(.*?)^\]", text, re.S | re.M).group(1)
+    deps = re.findall(r'^\s*"([A-Za-z0-9_-]+)', block, re.M)
+    assert sorted(d.lower() for d in deps) == ["mpmath", "pyside6-essentials", "qtawesome", "sympy"]
+    listed = (ROOT / "THIRD-PARTY.md").read_text().lower()
+    assert all(d.lower() in listed for d in deps)
+
+
+def test_the_engine_is_shareable():
+    """phosphor_math is shared with other suite apps: no Qt, and SymPy only where steps are made."""
+    allowed = {"__future__", "fractions", "math", "dataclasses", "html", "re", "json", "sys", "resource", "typing"}
+    for path in (ROOT / "src" / "phosphor_math").rglob("*.py"):
+        extra = {"sympy"} if "steps" in path.parts else {"mpmath"} if path.name == "scientific.py" else set()
         for name in _imports(path):
-            assert name.split(".")[0] in allowed or name.startswith("."), f"{path.name}: {name}"
+            assert name.split(".")[0] in allowed | extra, f"{path.name}: {name}"

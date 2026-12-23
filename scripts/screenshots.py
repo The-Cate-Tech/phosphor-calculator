@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
-"""Take the README's screenshots without a display.
+"""Take the pictures for the README and the store listing, without a display.
 
     python scripts/screenshots.py [OUTPUT_FOLDER]      (default: docs/images)
 
 Uses Qt's offscreen platform and a throwaway settings folder, so it never reads or changes
-your own history. Offscreen drawing is Qt's own software rendering: fonts and spacing are
-real, the window frame of your desktop is not in the picture.
+your own history. The window frame of your desktop is not in the picture.
 """
 
 from __future__ import annotations
@@ -17,7 +16,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ.setdefault("QT_SCALE_FACTOR", "2")          # sharp on any screen
 _tmp = tempfile.mkdtemp(prefix="phosphor-calculator-shots.")
 os.environ["XDG_CONFIG_HOME"] = _tmp + "/config"
 os.environ["XDG_DATA_HOME"] = _tmp + "/data"
@@ -25,7 +25,9 @@ os.environ["XDG_DATA_HOME"] = _tmp + "/data"
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from phosphor_calculator import solver  # noqa: E402
 from phosphor_calculator.ui.app import make_app  # noqa: E402
+from phosphor_calculator.ui.solve import SolveWindow  # noqa: E402
 from phosphor_calculator.ui.window import MainWindow  # noqa: E402
 
 
@@ -34,33 +36,40 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     app = make_app(sys.argv[:1])
 
+    def shoot(widget, name):
+        for _ in range(4):
+            app.processEvents()
+        widget.grab().save(str(out / f"{name}.png"))
+
     win = MainWindow()
-    win.resize(360, 680)
     win.show()
-    app.processEvents()
-    win.grab().save(str(out / "basic-empty.png"))
 
-    for sum_ in ("0.1 + 0.2", "1,250 \u00d7 3", "100 + 10%", "(19.99 + 4.50) \u00d7 2", "1 \u00f7 3"):
-        win.entry.setText(sum_)
-        win.entry.textEdited.emit(sum_)
+    def do(sum_):
+        win.clear()
+        win.entry.type_text(sum_)
         win.equals()
-    app.processEvents()
-    win._scroll_to_end()
-    app.processEvents()
-    win.grab().save(str(out / "basic.png"))
-
-    win.press("\u00d7")
-    win.press("3")
-    app.processEvents()
-    win.grab().save(str(out / "basic-typing.png"))
-
+    for s in ("0.1 + 0.2", "1,250 * 3", "100 + 10%", "(19.99 + 4.50) * 2", "1 / 3"):
+        do(s)
+    shoot(win, "basic")
     win.clear()
-    for ch in "12 \u00f7 (4 \u2212 4":
-        win.entry.type_text(ch)
+    win.entry.type_text("1,5")
     win.equals()
-    app.processEvents()
-    win.grab().save(str(out / "basic-error.png"))
-    print(f"wrote 4 screenshots to {out}")
+    shoot(win, "basic-error")
+    win.toggle_scientific()
+    for s in ("2^10", "sin(30)", "\u221a(3^2 + 4^2)", "5!", "2\u03c0 * 6.5"):
+        do(s)
+    shoot(win, "scientific")
+    solve = SolveWindow()
+    solve.show()
+    shoot(solve, "steps-start")
+    solve.input.setText("x\u00b2 \u2212 5x + 6 = 0")
+    solve._show(solver.solve_and_wait("x\u00b2 \u2212 5x + 6 = 0"))
+    solve.pages.setCurrentIndex(1)
+    shoot(solve, "steps")
+    solve.input.setText("2x\u00b2 + 3x \u2212 4 = 0")
+    solve._show(solver.solve_and_wait("2x\u00b2 + 3x \u2212 4 = 0"))
+    shoot(solve, "steps-formula")
+    print(f"wrote 6 pictures to {out}")
     return 0
 
 

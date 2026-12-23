@@ -6,7 +6,7 @@
     python scripts/render_icons.py
 
 Run it again whenever either SVG changes; tests/test_icon_art.py fails if you forget.
-48 px and below come from the small drawing (no lettering), larger sizes from the full one
+24 px and below come from the small drawing (no lettering), larger sizes from the full one
 (docs/DECISIONS.md, D12). Qt's own SVG renderer is used, the same one the app and KDE use,
 so no extra tool is needed.
 """
@@ -28,8 +28,8 @@ from PySide6.QtSvg import QSvgRenderer  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 ASSETS = ROOT / "src" / "phosphor_calculator" / "assets" / "icons"
-SMALL_UP_TO = 48
-SIZES = (16, 24, 32, 48, 64, 128, 256)
+SMALL_UP_TO = 24
+SIZES = (16, 24, 32, 48, 64, 128, 256, 512)
 
 
 def render(svg: Path, size: int) -> QImage:

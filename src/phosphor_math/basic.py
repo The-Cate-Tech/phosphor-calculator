@@ -118,7 +118,7 @@ class _Parser:
 
     def _unexpected(self, ch: str) -> str:
         if ch == ",":
-            return "Commas only work as thousands separators (1,000). Use a point for decimals."
+            return "Commas only separate thousands (1,000). Use a point for decimals."
         if ch == "=":
             return "Leave out the = sign."
         if ch.isalpha():
@@ -218,7 +218,7 @@ class _Parser:
             raise CalcError(f"A number is missing before \u201c{ch}\u201d.", at)
         if ch == ",":
             raise CalcError(
-                "Commas only work as thousands separators (1,000). Use a point for decimals.", at)
+                "Commas only separate thousands (1,000). Use a point for decimals.", at)
         if ch == "=":
             raise CalcError("Leave out the = sign.", at)
         if ch.isalpha():
@@ -248,7 +248,7 @@ class _Parser:
             self.i += 1
         if saw_comma and (run != 3 or not groups_ok):
             raise CalcError(
-                "Commas only work as thousands separators (1,000). Use a point for decimals.", start)
+                "Commas only separate thousands (1,000). Use a point for decimals.", start)
         frac = ""
         if self.i < len(s) and s[self.i] == ".":
             self.i += 1

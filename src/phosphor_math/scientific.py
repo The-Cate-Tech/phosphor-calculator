@@ -14,7 +14,7 @@ below is an error.
 
     power    :=  postfix ( "^" signed )?        2^3^2 = 2^(3^2),  -3^2 = -(3^2),  2^-1 = 0.5
     postfix  :=  atom ( "!" | "²" | "³" )*
-    atom     :=  number | "(" sum ")" | "|" sum "|" | π | e | ans | function "(" sum ")" | √ atom
+    atom     :=  number | "(" sum ")" | "|" sum "|" | π | ℯ | function "(" sum ")" | √ atom
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ FUNCTIONS = ("asin", "acos", "atan", "sin", "cos", "tan", "ln", "log2", "log", "
 _ALIASES = {"sin\u207b\u00b9": "asin", "cos\u207b\u00b9": "acos", "tan\u207b\u00b9": "atan"}
 # The number e has its own letter, ℯ, because "2e+3" already means 2000. The e key and a typed e
 # that doesn't follow a digit both give ℯ (D25).
-_CONSTANTS = ("\u03c0", "pi", "ans", "\u212f", "e")
+_CONSTANTS = ("\u03c0", "pi", "\u212f", "e")
 
 
 @dataclass(frozen=True)
@@ -54,15 +54,15 @@ class _Close(Fraction):
 
 
 def evaluate_scientific(text: str, exact: dict[str, Fraction] | None = None, degrees: bool = True,
-                        ans: Fraction | None = None, close: set[str] | None = None) -> Result:
+                        close: set[str] | None = None) -> Result:
     """Work out `text`. `exact` is as in basic.evaluate; `close` names the keys in it whose value
-    is a 50-digit one, not an exact one; `ans` is what "ans" means."""
+    is a 50-digit one, not an exact one."""
     if not isinstance(text, str):
         raise CalcError("Nothing to work out.")
     if len(text) > MAX_LENGTH:
         raise CalcError(f"Too long (more than {MAX_LENGTH} characters).")
     values = {k: (_Close(v) if close and k in close else v) for k, v in (exact or {}).items()}
-    value = _Sci(text, values, degrees, ans).run()
+    value = _Sci(text, values, degrees).run()
     return Result(Fraction(value), not isinstance(value, _Close))
 
 
@@ -256,10 +256,9 @@ def power_e(x: Fraction, at: int) -> Fraction:
 class _Sci(_Parser):
     _LONE_E = "An e after a digit is a power of ten (2e3 = 2000). For the number \u212f, use its key."
 
-    def __init__(self, text, exact, degrees, ans):
+    def __init__(self, text, exact, degrees):
         super().__init__(text, exact)
         self.degrees = degrees
-        self.ans = ans
         self.bars = 0
 
     # Fraction's own arithmetic gives plain fractions back, so these three put the flag on again.
@@ -432,10 +431,6 @@ class _Sci(_Parser):
             return _close(lambda m: m.pi + 0), False
         if name in ("e", "\u212f"):
             return _close(lambda m: m.e + 0), False
-        if name == "ans":
-            if self.ans is None:
-                raise CalcError("There is no last answer yet.", at)
-            return self.ans, False
         if self._peek() != "(":
             raise CalcError(f"Put brackets after {shown}, like {shown}(30).", self.i)
         bars, self.bars = self.bars, 0
