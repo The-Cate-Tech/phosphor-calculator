@@ -32,7 +32,7 @@ phosphor-calculator --cmd '{"cmd": "calculate", "expression": "(19.99 + 4.50) * 
 | request | reply `data` |
 |---|---|
 | `{"cmd": "calculate", "expression": "...", "degrees": true}` | `result` as text, `exact` true or false, `fraction` when it helps |
-| `{"cmd": "worked_solution", "problem": "...", "task": "auto", "method": ""}` | `text` with the steps, `has_steps`, `kind` |
+| `{"cmd": "worked_solution", "problem": "...", "task": "auto", "method": ""}` (task: auto, derivative, integral; method, for quadratics: roots, factor, formula, square) | `text` with the steps, `has_steps`, `kind` |
 | `{"cmd": "list_tools"}`, `{"cmd": "version"}`, `{"cmd": "ping"}` | the tools, the version, `"pong"` |
 
 A failure is `{"ok": false, "error": "a sentence a person can read"}`. Limits: 8 KB per request,

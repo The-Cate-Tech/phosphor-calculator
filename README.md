@@ -13,7 +13,7 @@ Phosphor suite by Cate-Tech. For Rocky Linux and RHEL 10, Fedora, Debian and Arc
 - **A history tape.** Click a sum to put it back, or a result to use it in the next one.
 - **Scientific keys behind one arrow.** Powers, roots, sines, logs, factorials, π and ℯ, in degrees
   or radians, worked to 50 digits.
-- **Solve with steps** (Ctrl+Enter). Sums, equations, quadratics three ways, two equations with two
+- **Solve with steps** (Ctrl+Enter). Sums, equations, quadratics four ways, two equations with two
   unknowns, derivatives and integrals. Every line is checked before you see it. If it can't show
   honest working, it says so.
 - **Take the working with you** as a PDF, or as a document with formulas you can edit.

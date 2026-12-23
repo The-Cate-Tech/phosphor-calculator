@@ -11,8 +11,8 @@ so in bold with the decision number from [docs/DECISIONS.md](docs/DECISIONS.md).
   and their inverses, ln, log, log₂, factorial, distance from zero, π and ℯ, the last answer, and
   degrees or radians. Exact where an exact answer exists, 50 digits where it doesn't, and "≈" says
   which (D24).
-- **Solve with steps** (Ctrl+Enter): sums, linear equations, quadratics by factoring, formula or
-  completing the square, two equations with two unknowns, derivatives and integrals. Every line is
+- **Solve with steps** (Ctrl+Enter): sums, linear equations, quadratics by square roots, factoring,
+  formula or completing the square, two equations with two unknowns, derivatives and integrals. Every line is
   checked before it is shown (D26). When there is no honest working to show, it gives the checked
   answer and says so.
 - **Save the working** as a PDF, or as a document with formulas you can edit (D29). "Open in

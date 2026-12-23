@@ -195,7 +195,8 @@ The steps are written by rules in `phosphor_math/steps`, never by a model. After
 engine checks each line against the line before (same value, or same solutions), solves the
 problem again on its own, and puts each answer back into the original. If any line fails, the steps
 are thrown away and only the checked answer is shown, saying so. If the answer itself can't be
-confirmed, nothing is shown but the reason. `tests/test_steps.py` sabotages the step writer on
+confirmed, nothing is shown but the reason. A worked sum must also match what the main display gives
+for the same text, so the two can never disagree. `tests/test_steps.py` sabotages the step writer on
 purpose to prove that a false step and a false answer never reach the screen.
 
 ## D27. Worked steps run in a process of their own, with limits

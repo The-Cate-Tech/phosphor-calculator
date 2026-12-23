@@ -23,6 +23,10 @@ def _lin(a, x, b, dec):
     return show(a * x + b, dec)
 
 
+def _terms(m):
+    return [sorted(side.replace(f" {MINUS} ", f" + {MINUS}").split(" + ")) for side in mk.to_text(m).split(EQ)]
+
+
 def _side_lines(L, R, x, dec, given):
     """Clear fractions and expand, saying so only when it changes something."""
     steps = []
@@ -36,7 +40,7 @@ def _side_lines(L, R, x, dec, given):
         now = m
     L2, R2 = sp.expand(L), sp.expand(R)
     m = mk.row(show(L2, dec), EQ, show(R2, dec))
-    if m != now:
+    if _terms(m) != _terms(now):                    # 3 \u2212 2x and \u22122x + 3 are the same terms: not a step
         steps.append(("Multiply out and collect like terms on each side", m, sp.Eq(L2, R2, evaluate=False)))
     return steps, L2, R2
 
@@ -76,9 +80,11 @@ def linear(L, R, x, dec, given):
 
 
 def quadratic(L, R, x, dec, given, method):
-    """method: "factor", "formula", "square" or "" to pick the shortest that works."""
+    """method: "roots", "factor", "formula", "square" or "" to pick the shortest that works."""
     steps, L, R = _side_lines(L, R, x, dec, given)
     P = sp.expand(L - R)
+    if P.coeff(x, 1) == 0 and P.coeff(x, 0) != 0 and method in ("", "roots"):
+        return _roots(steps, L, R, P, x, dec)
 
     def line(note, expr, right=0):
         steps.append((note, mk.row(show(expr, dec) if not isinstance(expr, list) else expr, EQ,
@@ -106,7 +112,7 @@ def quadratic(L, R, x, dec, given, method):
     if a < 0 and disc > 0:
         roots.reverse()
     whole = not dec and disc >= 0 and isqrt(int(disc)) ** 2 == disc
-    can = [m for m in ("factor", "formula", "square") if m != "factor" or whole]
+    can = _can(whole, b, c)
     if method not in can:
         method = "factor" if whole else "formula"
     if method == "factor":
@@ -116,6 +122,35 @@ def quadratic(L, R, x, dec, given, method):
     else:
         _square(steps, line, eq, x, a, b, c, disc, roots, dec)
     return steps, (roots[:1] if disc == 0 else roots), method, can, disc
+
+
+def _can(whole, b, c):
+    """The methods worth offering. With no x term, completing the square is taking square roots."""
+    return (["roots"] if b == 0 and c != 0 else []) + (["factor"] if whole else []) + ["formula"] + (["square"] if b != 0 else [])
+
+
+def _roots(steps, L, R, P, x, dec):
+    """No x term: x\u00b2 on one side, a number on the other, and square roots of both."""
+    a, c = P.coeff(x, 2), P.coeff(x, 0)
+
+    def line(note, left, right):
+        steps.append((note, mk.row(show(left, dec), EQ, show(right, dec)), sp.Eq(left, right, evaluate=False)))
+    if L.is_number and sp.expand(R + a * x ** 2) == 0:
+        a, c = -a, -c
+        line("Swap the sides", a * x ** 2, L)
+    elif sp.expand(L - a * x ** 2) != 0 or not R.is_number:
+        line(f"{x.name}\u00b2 on the left, the numbers on the right", a * x ** 2, -c)
+    k = -c / a
+    if a != 1:
+        line(f"Divide both sides by {mk.to_text(show(a, dec))}" if a != -1 else "Change both signs", x ** 2, k)
+    roots = [-sp.sqrt(k), sp.sqrt(k)]
+    whole = not dec and k > 0 and sp.sqrt(k).is_Rational
+    disc = -4 * a * c
+    if k > 0:
+        steps.append(("Take the square root of both sides, plus and minus",
+                      mk.row(x.name, EQ, "\u00b1", mk.sqrt(show(k, dec))), None))
+        steps.append(("Write the two answers", _answers(x, roots, dec), None))
+    return steps, roots, "roots", _can(whole, sp.Integer(0), c), disc
 
 
 def _answers(x, roots, dec):

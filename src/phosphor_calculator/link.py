@@ -46,7 +46,7 @@ TOOLS = [
         "parameters": {"type": "object", "properties": {
             "problem": {"type": "string", "description": "For example 2x + 3 = 11, or 2x + 3y = 12; x - y = 1"},
             "task": {"type": "string", "enum": ["auto", "derivative", "integral"]},
-            "method": {"type": "string", "enum": ["", "factor", "formula", "square"],
+            "method": {"type": "string", "enum": ["", "roots", "factor", "formula", "square"],
                        "description": "For quadratics only"}},
             "required": ["problem"]}}},
 ]

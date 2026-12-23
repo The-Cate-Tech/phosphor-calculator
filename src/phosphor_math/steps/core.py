@@ -11,11 +11,12 @@ from fractions import Fraction
 from .. import markup as mk
 from ..basic import CalcError
 from ..formatting import format_number
+from ..scientific import evaluate_scientific
 
 LEVEL_STEPS, LEVEL_ANSWER = "steps", "answer"
 ABOUT = "\u2248"
 TASKS = ("auto", "derivative", "integral")
-METHODS = {"factor": "Factoring", "formula": "Quadratic formula", "square": "Completing the square"}
+METHODS = {"roots": "Square roots", "factor": "Factoring", "formula": "Quadratic formula", "square": "Completing the square"}
 
 
 @dataclass
@@ -176,6 +177,9 @@ def _expression(text, body, degrees) -> Solution:
         return _simplify(text, tree)
     dec = has_decimal(tree)
     want = arithmetic.value(tree, degrees)
+    shown = evaluate_scientific(body, degrees=degrees)          # what the main display says
+    if shown.value != want if shown.exact else abs(shown.value - want) > max(1, abs(want)) / 10 ** 30:
+        raise CalcError("P-Calc read this in two different ways, so it isn't showing steps. Add brackets to say which you mean.")
     try:
         first, lines, _, exact = arithmetic.work(tree, degrees, dec)
     except AssertionError:

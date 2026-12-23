@@ -75,6 +75,28 @@ def test_each_quadratic_method_gives_the_same_answers():
         assert sol.method == m and markup.to_text(sol.answer) == "x = \u22121/2 or x = 2" and len(sol.steps) >= 3
 
 
+def test_no_x_term_takes_square_roots():
+    """Nobody writes the quadratic formula out with b = 0 (seen while testing 0.2.0)."""
+    for problem, want, lines in (("x^2=2", "x = \u2212\u221a2 or x = \u221a2", 2), ("4x^2-9=0", "x = \u22123/2 or x = 3/2", 4),
+                                 ("16=x^2", "x = \u22124 or x = 4", 3), ("5-x^2=1", "x = \u22122 or x = 2", 4), ("-2x^2=-6", "x = \u2212\u221a3 or x = \u221a3", 3),
+                                 ("0.5x^2=8", "x = \u22124 or x = 4", 3), ("3x^2+1=x^2+7", "x = \u2212\u221a3 or x = \u221a3", 4)):
+        sol = solve(problem)
+        assert sol.level == "steps" and sol.method == "roots", (problem, sol.message)
+        assert markup.to_text(sol.answer) == want and len(sol.steps) == lines, sol.to_text()
+    assert solve("x^2=9").methods == ["roots", "factor", "formula"]
+    assert markup.to_text(solve("x^2=9", method="factor").answer) == "x = \u22123 or x = 3"
+    assert solve("x^2+4=0").answer == "No real number works"
+    assert solve("x^2=0").level == "steps"
+
+
+def test_a_leading_minus_is_written_the_way_people_write_it():
+    from phosphor_math.steps.reader import read, write
+    for typed, want in (("-2x", "\u22122x"), ("-2(x+1)", "\u22122(x + 1)"), ("3*-2x", "3 \u00d7 (\u22122)x"), ("(-2)^2", "(\u22122)^2"),
+                        ("5-2x", "5 \u2212 2x"), ("4+-2x", "4 + (\u22122)x"), ("-2x+3", "\u22122x + 3"), ("-2^2", "\u22122^2")):
+        assert markup.to_text(write(read(typed))) == want
+    assert len(solve("-2x+3=11").steps) == 2                # no empty "multiply out" step first
+
+
 def test_random_equations_are_all_solved_right():
     """Made backwards from a known answer, so the test doesn't trust the solver at all."""
     rnd = random.Random(5)
@@ -107,6 +129,31 @@ def test_random_sums_never_show_a_false_step():
             assert evaluate(line) == evaluate(text), (text, line)
             n += 1
     assert n > 600
+
+
+def test_steps_and_the_main_display_always_agree():
+    """Both readers, the same random sums, percents and minus signs included. They once disagreed on
+    \u221225 \u2212 \u221223%: a percent with a minus in front was read as a plain number by one of them."""
+    from phosphor_math import evaluate
+    rnd, seen = random.Random(9), 0
+    fixed = ["-25 - -23% - 7", "100+(10%)", "100+-10%", "50%", "-50%", "100-(-10%)", "200*-10%", "10%%+1", "100+10%+10%"]
+    for i in range(700):
+        text = fixed[i] if i < len(fixed) else "".join(
+            rnd.choice(["", "-", "("]) + str(rnd.randint(1, 40)) + rnd.choice(["", "%", ")", "^2", "%)"]) + rnd.choice("+-*/")
+            for _ in range(rnd.randint(1, 4))) + "7"
+        try:
+            want = evaluate(text) if "^" not in text else None
+        except CalcError:
+            continue
+        try:
+            sol = solve(text)
+        except CalcError:
+            assert "^" in text, text                # the everyday engine worked it out, so this must
+            continue
+        if want is not None:
+            assert evaluate(markup.to_text(sol.answer).replace("\u2212", "-")) == want, text
+            seen += 1
+    assert seen > 100
 
 
 def test_a_false_step_is_never_shown(monkeypatch):

@@ -203,6 +203,8 @@ class Reader:
             self.deeper()
             a = self.signed()
             self.depth -= 1
+            if op == "-" and isinstance(_bare(a), Pct):         # \u221223% is a percent too: 100 + \u221223% is 77
+                return Pct(Neg(_bare(a).a))
             return Neg(a) if op == "-" else a
         return self.power()
 
@@ -242,7 +244,7 @@ class Reader:
             if self.peek() != ")":
                 raise CalcError("A ( is missing its closing ).", at)
             self.take()
-            return Group(a)
+            return a if isinstance(a, Pct) else Group(a)        # (10%) is still a percent (D6)
         if k == "|":
             self.take()
             self.deeper()
@@ -307,13 +309,20 @@ def number(value: Fraction, close: bool = False, fractions: bool = True):
     return format_number(value)
 
 
-def write(t, fractions: bool = True):
-    """The tree as markup. Brackets appear where they were typed or where the maths needs them."""
-    def w(x):
-        return write(x, fractions)
+def _bare(t):
+    return _bare(t.a) if isinstance(t, Group) else t
 
-    def wrap(x, p, right=False):
-        m = w(x)
+
+def write(t, fractions: bool = True, first: bool = True):
+    """The tree as markup. Brackets appear where they were typed or where the maths needs them.
+    first: nothing stands to the left, so a minus there needs no brackets (\u22122x, but 3 \u00d7 (\u22122)x)."""
+    def w(x, first=True):
+        return write(x, fractions, first)
+
+    def wrap(x, p, right=False, first=False):
+        m = w(x, first)
+        if first and isinstance(x, Neg) and p == 2:
+            return m
         q = _prec(x)
         return mk.paren(m) if q < p or right and q == p and p < 4 else m
 
@@ -352,12 +361,12 @@ def write(t, fractions: bool = True):
     if t.op == "/":
         if fractions:
             return mk.frac(w(a.a if isinstance(a, Group) else a), w(b.a if isinstance(b, Group) else b))
-        return mk.row(wrap(a, 2), f" {_DIVIDE} ", wrap(b, 2, True))
+        return mk.row(wrap(a, 2, first=first), f" {_DIVIDE} ", wrap(b, 2, True))
     if t.op == "*":
-        left, right = wrap(a, 2), wrap(b, 2, True)
+        left, right = wrap(a, 2, first=first), wrap(b, 2, True)
         return mk.row(left, "" if t.implied and not isinstance(b, (Num, Raw)) else f" {_TIMES} ", right)
     sign = " + " if t.op == "+" else f" {_MINUS} "
-    return mk.row(w(a), sign, wrap(b, 2) if _prec(b) == 1 else w(b))
+    return mk.row(w(a, first), sign, wrap(b, 2) if _prec(b) == 1 else w(b, False))
 
 
 def letters(t) -> set[str]:
