@@ -42,3 +42,27 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: /tmp/venv/bin/python -m pytest -q
+      - name: Works with no network at all
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          if unshare -rn true 2>/dev/null; then
+            unshare -rn /tmp/venv/bin/phosphor-calculator --selftest
+          else
+            echo "::warning::unshare is not allowed in this container; the check ran in the ones that allow it"
+          fi
+
+  offline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: The self-test with networking taken away
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 libdbus-1-3 desktop-file-utils appstream shellcheck
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q .
+          sudo unshare -n sudo -u "$USER" /tmp/venv/bin/phosphor-calculator --selftest
+      - name: Menu entry, store listing and scripts
+        run: |
+          desktop-file-validate data/*.desktop
+          appstreamcli validate --no-net data/*.metainfo.xml
+          shellcheck -x -S warning install.sh scripts/*.sh build-aux/*.sh packaging/deb/postinst packaging/deb/prerm

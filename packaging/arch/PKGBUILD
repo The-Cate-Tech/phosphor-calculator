@@ -1,0 +1,23 @@
+# Maintainer: Dennis Godowsky <328848235+The-Cate-Tech@users.noreply.github.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Dennis Godowsky
+# Uses Arch's own Python and Qt (docs/DECISIONS.md D31). In a folder with only this file:  makepkg -si
+pkgname=phosphor-calculator
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Calculator with exact sums, scientific keys and worked steps"
+arch=(any)
+url="https://github.com/The-Cate-Tech/phosphor-calculator"
+license=(GPL-3.0-or-later OFL-1.1)
+depends=(python pyside6 qt6-svg python-qtawesome python-sympy python-mpmath xcb-util-cursor hicolor-icon-theme)
+optdepends=('qt6-wayland: run natively on Wayland')
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "$pkgname-$pkgver"
+  scripts/install-tree.sh "$pkgdir" /usr/share/phosphor-calculator
+  python -m compileall -q -s "$pkgdir" -p / "$pkgdir/usr/share/phosphor-calculator"
+  install -Dm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md CHANGELOG.md docs/PRIVACY.md THIRD-PARTY.md TRADEMARKS.md
+  install -Dm644 licenses/Inter-OFL-1.1.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -2,26 +2,23 @@
 
 Order of work, from the project brief. Each step stops for review.
 
-1. **Questions and disagreements** — done (2026-12-18).
-2. **Basic mode with the icon** — done in 0.1.0.
-3. **Scientific panel behind the arrow** — powers, roots, trig, logs, constants, deg/rad;
-   one arrow on the edge of the basic view; remembered state. 50-digit working, exact
-   where an exact answer exists.
-4. **Maths engine with worked steps (typed problems, no model)** — SymPy (BSD-3-Clause),
-   lazy-loaded so basic mode never pays for it. Hand-style steps for: arithmetic with
-   order of operations, fractions, percent, linear equations in one unknown, 2×2 linear
-   systems, quadratics (factor, formula, complete the square), rule-by-rule derivatives,
-   rule-based integrals. Answer plus check only for everything else.
-5. **Model plug-in** — explanation of steps first, then reading images and documents.
-   Recognised equation shown typeset; the user confirms or corrects before solving.
-   Equations and expressions only in v1.
-6. **Packages** — AppImage, tarball, Flatpak (`io.github.the_cate_tech.PhosphorCalculator`),
-   Flathub-shaped but not submitted.
+1. **Questions and disagreements**: done (2026-12-18).
+2. **Basic mode with the icon**: done in 0.1.0.
+3. **Scientific panel behind the arrow**: done in 0.2.0.
+4. **Worked steps for typed problems**: done in 0.2.0.
+5. **Reading equations from pictures and files**: next. An optional local model on this computer,
+   loaded by you, reads the equation. P-Calc shows what it read, set like a textbook, and you
+   confirm or correct it before anything is solved. The engine then does the maths, never the model.
+   Equations in .odt and .docx files are read exactly, with no model. The same model can explain a
+   step in words, labelled as the model's.
+6. **Packages**: done in 0.2.0. The Flatpak is shaped for Flathub but not submitted.
 
-## Later
+## Later, not promised
 
-- Word problems (the model sets up the equation; needs a stronger confirm step).
-- Export worked solutions to PDF and to .odt with real, editable formula objects, for
-  Phosphor Doc Doc.
-- Paste into, and take ranges from, the future Phosphor spreadsheet.
-- Variables and a small graph view.
+- Word problems: the model sets up the equation, which needs a stronger check by the user.
+- Paste a range from the future Phosphor spreadsheet.
+- Units, a programmer's view, variables, a small graph.
+- Results in GNOME's Activities search.
+- Keeping two open windows' histories apart (D33).
+
+Not planned: currency conversion with live rates. It would need the network.

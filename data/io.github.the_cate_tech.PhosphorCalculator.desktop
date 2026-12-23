@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Dennis Godowsky
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Phosphor Calculator
+GenericName=Calculator
+Comment=Exact sums, scientific functions and worked steps
+Exec=phosphor-calculator
+Icon=io.github.the_cate_tech.PhosphorCalculator
+Terminal=false
+Categories=Utility;Calculator;Qt;
+StartupNotify=true
+StartupWMClass=phosphor-calculator
+Keywords=calculator;calc;p-calc;math;maths;arithmetic;percent;scientific;equation;algebra;fraction;

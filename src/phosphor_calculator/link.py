@@ -2,7 +2,8 @@
 # Copyright (C) 2026 Dennis Godowsky
 """Letting Phosphor (or any local model that calls tools) use the calculator. Off by default.
 
-The suite's link: one JSON request per line over `$XDG_RUNTIME_DIR/phosphor-calculator.sock`,
+The suite's link: one JSON request per line over `$XDG_RUNTIME_DIR/phosphor-calculator.sock`
+(the Flatpak: `$XDG_RUNTIME_DIR/app/io.github.the_cate_tech.PhosphorCalculator/`, same name),
 a socket file on this computer that only its owner can open (0600). It is an AF_UNIX socket:
 it has no address, no port, and nothing on any network can reach it (docs/PRIVACY.md, D28).
 
@@ -22,7 +23,7 @@ from pathlib import Path
 
 from phosphor_math import CalcError, as_fraction_text, evaluate_scientific, plain_number
 
-from . import __version__, solver
+from . import APP_ID, __version__, solver
 
 MAX_REQUEST = 8192
 MAX_CLIENTS = 4
@@ -52,8 +53,25 @@ TOOLS = [
 
 
 def socket_path() -> Path | None:
+    """Where this copy listens. The Flatpak can only share the folder Flatpak made for it."""
     base = os.environ.get("XDG_RUNTIME_DIR")
-    return Path(base) / "phosphor-calculator.sock" if base and os.path.isdir(base) else None
+    if not base or not os.path.isdir(base):
+        return None
+    folder = Path(base)
+    if os.environ.get("FLATPAK_ID"):
+        folder = folder / "app" / APP_ID
+        if not folder.is_dir():
+            return None
+    return folder / "phosphor-calculator.sock"
+
+
+def find_running() -> Path | None:
+    """The socket of a running copy, whichever package it came from."""
+    path = socket_path()
+    if path is None:
+        return None
+    flatpak = Path(os.environ["XDG_RUNTIME_DIR"], "app", APP_ID, path.name)
+    return next((p for p in (path, flatpak) if p.exists()), None)
 
 
 def handle(request) -> dict:
@@ -182,8 +200,8 @@ class Link:
 
 def send(text: str) -> str:
     """`--cmd`: one request to a running calculator, for trying the link from a terminal."""
-    path = socket_path()
-    if path is None or not path.exists():
+    path = find_running()
+    if path is None:
         raise OSError("The link is off. Switch on Menu > Let Phosphor use P-Calc.")
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
         s.settimeout(30)

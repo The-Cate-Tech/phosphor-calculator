@@ -1,36 +1,66 @@
 # Phosphor Calculator
 
-A calculator that looks simple and gets the arithmetic right. Part of the Phosphor suite
-by Cate-Tech.
+A calculator that opens simple, gets the arithmetic right, and can show its working. Part of the
+Phosphor suite by Cate-Tech. For Rocky Linux and RHEL 10, Fedora, Debian and Arch.
 
 ![Phosphor Calculator](docs/images/basic.png)
 
-**Status: 0.1.0, first working version.** Basic mode is complete. Built and tested headless
-in a development container; **not yet run on Rocky Linux 10** or any real desktop. See
-[docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been tested.
+## What it does
 
-## What it does today
-
-- **Exact everyday arithmetic.** 0.1 + 0.2 shows 0.3, and 1 ÷ 3 × 3 shows 1. Every number
-  is a whole-number fraction; binary floats are never used.
-- **Keypad and keyboard.** + − × ÷, percent, brackets, backspace, clear. Type `*`, `/`,
-  `-` or `x` and the real signs appear.
-- **History tape.** Each line is a sum and its result. Click the sum to put it back, or
-  the result to use it in the next sum.
-- **Memory.** MC, MR, M+, M−.
-- **Percent the way a phone does it.** 100 + 10% = 110. 200 × 10% = 20.
-- **Nothing leaves your computer.** No network code, no telemetry, no update checks
+- **Exact everyday sums.** 0.1 + 0.2 is 0.3, and 1 ÷ 3 × 3 is 1. When an answer has to be rounded,
+  it says "≈".
+- **Percent the way a phone does it.** 100 + 10% is 110. 200 × 10% is 20.
+- **A history tape.** Click a sum to put it back, or a result to use it in the next one.
+- **Scientific keys behind one arrow.** Powers, roots, sines, logs, factorials, π and ℯ, in degrees
+  or radians, worked to 50 digits.
+- **Solve with steps** (Ctrl+T). Sums, equations, quadratics three ways, two equations with two
+  unknowns, derivatives and integrals. Every line is checked before you see it. If it can't show
+  honest working, it says so.
+- **Take the working with you** as a PDF, or as a document with formulas you can edit.
+- **Nothing leaves your computer.** No network, no account, no telemetry, no update checks
   ([docs/PRIVACY.md](docs/PRIVACY.md)).
 
-## What is coming, in order
+![An equation solved step by step](docs/images/steps.png)
 
-Scientific panel behind one arrow, then worked steps for typed problems, then the optional
-local model for reading equations from images and documents, then AppImage, tarball and
-Flatpak. Details in [docs/ROADMAP.md](docs/ROADMAP.md).
+It does not read equations from photos or scans yet. That comes next ([docs/ROADMAP.md](docs/ROADMAP.md)).
 
-## Install from source
+## Install
 
-Needs Python 3.10 or newer. Nothing is installed system-wide.
+Everything is on the [releases page](https://github.com/The-Cate-Tech/phosphor-calculator/releases).
+Check a download with `sha256sum -c SHA256SUMS --ignore-missing`.
+
+**Rocky, RHEL, AlmaLinux 10 and Fedora**
+
+```bash
+sudo dnf install ./phosphor-calculator-0.2.0-1.el10.x86_64.rpm
+```
+
+**Debian 13 and newer**
+
+```bash
+sudo apt install ./phosphor-calculator_0.2.0_all.deb
+```
+
+**Arch**: put `PKGBUILD` in an empty folder and, in that folder:
+
+```bash
+makepkg -si
+```
+
+**Flatpak**, on any distribution with Flathub set up:
+
+```bash
+flatpak install --user ./phosphor-calculator-0.2.0.flatpak
+```
+
+**AppImage**, on most desktops from 2021 or later (glibc 2.34):
+
+```bash
+chmod +x Phosphor-Calculator-0.2.0-x86_64.AppImage
+./Phosphor-Calculator-0.2.0-x86_64.AppImage
+```
+
+**From source**, for your user only and without sudo (Python 3.10 or newer; downloads its parts from PyPI):
 
 ```bash
 git clone https://github.com/The-Cate-Tech/phosphor-calculator.git
@@ -38,16 +68,43 @@ cd phosphor-calculator
 ./install.sh
 ```
 
-Remove it with `./install.sh --uninstall`.
+`./install.sh --uninstall` removes it.
 
-## How the answers are worked out
+## In a terminal
 
-The arithmetic lives in `src/phosphor_math`, a separate package with no Qt, no files and
-no model in it, so Phosphor Doc Doc and the future spreadsheet can import the same code.
-Why each choice was made is in [docs/DECISIONS.md](docs/DECISIONS.md).
+```bash
+phosphor-calculator "0.1 + 0.2"
+phosphor-calculator --steps "2x + 3 = 11"
+phosphor-calculator --selftest
+```
+
+The last one checks that your copy works, without opening a window.
+
+## Keys
+
+| key | does |
+|---|---|
+| Enter or `=` | the answer |
+| Esc | clear |
+| `*` `/` `-` `x` | × ÷ − × |
+| `^` `!` `sqrt` `pi` `e` | powers, factorial, √, π, ℯ (type them with the arrow open) |
+| Ctrl+C | copy the result, or what is selected |
+| Ctrl+T | solve with steps |
+
+## How it is built, and why
+
+- [docs/DECISIONS.md](docs/DECISIONS.md): every choice, numbered, with its reason
+- [docs/TESTING.md](docs/TESTING.md): what was tested, where, and what was not
+- [docs/PRIVACY.md](docs/PRIVACY.md): what is stored, and how "no network" is proved
+- [docs/CONNECTIONS.md](docs/CONNECTIONS.md): how it works with the other Phosphor apps
+- [docs/PACKAGING.md](docs/PACKAGING.md): building every package yourself
+- [docs/ROADMAP.md](docs/ROADMAP.md): what comes next
+- [CHANGELOG.md](CHANGELOG.md): what changed
+
+The arithmetic is in `src/phosphor_math`, separate from the window, so other Phosphor apps can use
+the same engine.
 
 ## Licence
 
-GPL-3.0-or-later. Copyright (C) 2026 Dennis Godowsky. The names and the icon are
-trademarks: see [TRADEMARKS.md](TRADEMARKS.md). What it stands on:
-[THIRD-PARTY.md](THIRD-PARTY.md).
+GPL-3.0-or-later. Copyright (C) 2026 Dennis Godowsky. The names and the icon are trademarks: see
+[TRADEMARKS.md](TRADEMARKS.md). What it stands on: [THIRD-PARTY.md](THIRD-PARTY.md).

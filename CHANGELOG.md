@@ -3,7 +3,46 @@
 Every release says what changed, and anything that changes how a sum is worked out says
 so in bold with the decision number from [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## 0.1.0 (2026-12-18): first working version
+## 0.2.0 (2026-12-23): scientific keys, worked steps, packages
+
+### New
+
+- **Scientific keys behind one arrow** (D10): powers, square and cube roots, sine, cosine, tangent
+  and their inverses, ln, log, log₂, factorial, distance from zero, π and ℯ, the last answer, and
+  degrees or radians. Exact where an exact answer exists, 50 digits where it doesn't, and "≈" says
+  which (D24).
+- **Solve with steps** (Ctrl+T): sums, linear equations, quadratics by factoring, formula or
+  completing the square, two equations with two unknowns, derivatives and integrals. Every line is
+  checked before it is shown (D26). When there is no honest working to show, it gives the checked
+  answer and says so.
+- **Save the working** as a PDF, or as a document with formulas you can edit (D29). "Open in
+  Doc-Docs" appears when Phosphor Doc-Docs is installed.
+- **The Phosphor link** (D28), off by default: a local model can ask P-Calc to do the arithmetic.
+- In a terminal: `phosphor-calculator "0.1 + 0.2"`, `--steps "2x + 3 = 11"`, `--selftest`.
+- The name, version and "By Dennis Godowsky, a.k.a. Cate-Tech" along the bottom edge (D32).
+- The suite's dark-tile icon, still reading "P-Calc" (D12).
+- Packages: RPM, AppImage, Flatpak, .deb, Arch PKGBUILD and source tarballs (D31).
+
+### Changed
+
+- **Open brackets are closed for you** when you press Enter (D30). 0.1.0 called that an error.
+- Ctrl+C copies the result when nothing is selected.
+
+### Fixed
+
+- A number such as `1e4500` jammed the calculator: every sum after it failed until a restart (D23).
+- Clicking a result while a number was half typed joined the two: 5 and 110 became 5110. It now
+  replaces the half-typed number.
+- Backspacing a result with commas left them in the wrong places, and Enter then refused it.
+- A very small result was no longer exact when used in the next sum.
+- Letters got onto the display through right-click paste, drag and drop, and input methods.
+- Typing inside a result wiped it instead of editing it.
+- A long run of minus signs (about a thousand) crashed the sum.
+- Long explanations of what is wrong were cut off.
+- `install.sh` could say system libraries were missing when they weren't, went on when they were,
+  and did not check that the result works. It does now.
+
+## 0.1.0 (2026-12-18, never published): first working version
 
 Basic mode, complete. Scientific mode, worked steps, the model plug-in and packages are
 not built yet (see [docs/ROADMAP.md](docs/ROADMAP.md)).

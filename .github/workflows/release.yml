@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Dennis Godowsky
+# Releases: GitHub only makes an empty DRAFT. Every file is built and tested on Rocky Linux
+# (Petra) and uploaded to that draft by phosphor-release, then published by hand. GitHub never
+# builds release files, so what people download is exactly what was tested.
+name: Draft release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create an empty draft (files come from Petra)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; leaving it alone."
+            exit 0
+          fi
+          notes=$(awk -v v="${TAG#v}" '/^## /{p = index($0, v) > 0; next} p' CHANGELOG.md)
+          [ -n "$notes" ] || notes="Release $TAG. Files are built and tested on Rocky Linux, then attached here."
+          gh release create "$TAG" --draft --verify-tag --title "Phosphor Calculator ${TAG#v}" --notes "$notes"

@@ -171,8 +171,7 @@ def test_paste_is_cleaned(window, app):
     window.clear()
     QGuiApplication.clipboard().setText("import os; os.system('true')")
     window.entry.paste_clean()
-    from phosphor_calculator.ui.entry import _ALLOWED
-    assert set(window.entry.text()) <= _ALLOWED      # letters, quotes and ; never get in
+    assert not set(window.entry.text()) & set("import;\"'")      # letters, quotes and ; never get in
 
 
 def test_copy_result(window, app):

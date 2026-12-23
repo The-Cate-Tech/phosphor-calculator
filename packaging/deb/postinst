@@ -1,0 +1,7 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Dennis Godowsky
+set -e
+if [ "$1" = configure ] && command -v py3compile >/dev/null; then
+    py3compile -p phosphor-calculator /usr/share/phosphor-calculator
+fi

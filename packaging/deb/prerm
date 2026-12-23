@@ -1,0 +1,5 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Dennis Godowsky
+set -e
+if command -v py3clean >/dev/null; then py3clean -p phosphor-calculator; fi

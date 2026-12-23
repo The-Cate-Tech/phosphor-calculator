@@ -1,0 +1,16 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Phosphor Calculator
+Source: https://github.com/The-Cate-Tech/phosphor-calculator
+
+Files: *
+Copyright: 2026 Dennis Godowsky
+License: GPL-3.0-or-later
+ On Debian systems the full text of the GNU General Public License version 3
+ is in /usr/share/common-licenses/GPL-3. The names and the icon are trademarks:
+ see TRADEMARKS.md in this folder.
+
+Files: usr/share/phosphor-calculator/phosphor_calculator/assets/fonts/*
+Copyright: 2016 The Inter Project Authors (https://github.com/rsms/inter)
+           2026 Dennis Godowsky (Phosphor Signs, derived from Inter)
+License: OFL-1.1
+ The full text is beside the fonts.

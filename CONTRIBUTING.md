@@ -9,7 +9,7 @@ to submit it under this licence (https://developercertificate.org).
   `SPDX-License-Identifier: GPL-3.0-or-later` and `Copyright (C) 2026 Dennis Godowsky`
   (contributors keep their own copyright on their changes and may add a line).
 - Run the tests before sending anything: `python -m pytest` (see [docs/TESTING.md](docs/TESTING.md)).
-- - A change to how a sum is worked out (percent, rounding, order of operations) changes answers people rely on. Say so in [CHANGELOG.md](CHANGELOG.md) and record why in [docs/DECISIONS.md](docs/DECISIONS.md).
+- A change to how a sum is worked out (percent, rounding, order of operations) changes answers people rely on. Say so in [CHANGELOG.md](CHANGELOG.md) and record why in [docs/DECISIONS.md](docs/DECISIONS.md).
 - A new dependency needs its licence read and added to [THIRD-PARTY.md](THIRD-PARTY.md).
   It must be compatible with GPL-3.0-or-later (no GPL-2.0-only code, no "non-commercial" terms).
 - Record why, not only what, in [docs/DECISIONS.md](docs/DECISIONS.md) when you change a

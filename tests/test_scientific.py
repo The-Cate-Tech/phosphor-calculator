@@ -45,7 +45,7 @@ def test_rounding_dust_is_zero(text):
     ("tan(90)", "no value"), ("\u221a(0-4)", "no real"), ("ln(0)", "above zero"), ("asin(2)", "never goes above"),
     ("2.5!", "whole numbers"), ("1001!", "go up to"), ("0^0", "no agreed"), ("0^-1", "divide by zero"), ("9^9^9", "too large"),
     ("sin 30", "brackets"), ("foo(2)", "not a function"), ("2e", "power of ten"), ("|3", "partner"), ("2 3", "sign is missing"),
-    ("(-1)^0.5", "not a real"), ("__import__('os')", "not a function"),
+    ("(-1)^0.5", "not a real"), ("__import__('os')", "does not belong"),
 ])
 def test_what_has_no_answer_says_why(text, part):
     with pytest.raises(CalcError) as err:

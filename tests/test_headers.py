@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SUFFIXES = {".py", ".sh", ".toml", ".desktop", ".xml", ".svg", ".yml", ".yaml"}
-SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", "build", "dist"}
+SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", "build", "dist", "vendor"}
 
 
 def _files():
@@ -23,7 +23,9 @@ def test_spdx_and_copyright_at_the_top():
         if path.suffix == ".svg":
             ok = "Copyright (C) 2026 Dennis Godowsky" in path.read_text()
         else:
-            ok = "SPDX-License-Identifier: GPL-3.0-or-later" in head and "Copyright (C) 2026 Dennis Godowsky" in head
+            # store listings are CC0, so that stores may combine them
+            spdx = "CC0-1.0" if path.name.endswith(".metainfo.xml") else "GPL-3.0-or-later"
+            ok = f"SPDX-License-Identifier: {spdx}" in head and "Copyright (C) 2026 Dennis Godowsky" in head
         if not ok:
             missing.append(str(path.relative_to(ROOT)))
     assert not missing, missing

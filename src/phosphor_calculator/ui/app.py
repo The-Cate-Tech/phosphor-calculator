@@ -12,7 +12,7 @@ from PySide6.QtCore import QSize
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
-from .. import APP_NAME, __version__
+from .. import APP_ID, APP_NAME, __version__
 from . import theme
 
 # The small drawing (no lettering) is used at 24 px and below, where "P-Calc" can't be read (D12).
@@ -34,7 +34,7 @@ def make_app(argv: list[str]) -> QApplication:
     app.setApplicationDisplayName(APP_NAME)
     app.setApplicationVersion(__version__)
     # Lets the desktop match the window to its menu entry (and so to its icon) on Wayland.
-    app.setDesktopFileName(os.environ.get("FLATPAK_ID") or "phosphor-calculator")
+    app.setDesktopFileName(APP_ID)
     theme.load_fonts()
     app.setStyleSheet(theme.stylesheet())
     app.setWindowIcon(app_icon())

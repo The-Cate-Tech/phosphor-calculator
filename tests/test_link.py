@@ -6,6 +6,8 @@ import json
 import os
 import socket
 import stat
+import tempfile
+from pathlib import Path
 
 import pytest
 
@@ -13,11 +15,10 @@ from phosphor_calculator import link
 
 
 @pytest.fixture
-def runtime(tmp_path, monkeypatch):
-    d = tmp_path / "run"
-    d.mkdir(mode=0o700)
-    monkeypatch.setenv("XDG_RUNTIME_DIR", str(d))
-    return d
+def runtime(monkeypatch):
+    with tempfile.TemporaryDirectory(prefix="pc", dir="/tmp") as d:      # a socket's path has to be short
+        monkeypatch.setenv("XDG_RUNTIME_DIR", d)
+        yield Path(d)
 
 
 def test_off_by_default(window, runtime):
@@ -48,6 +49,18 @@ def test_a_second_window_and_a_leftover_file(runtime):
     s.close()
     assert b.start() == ""
     b.stop()
+
+
+def test_the_flatpak_uses_its_own_folder_and_is_found_from_outside(runtime, monkeypatch):
+    from phosphor_calculator import APP_ID
+    monkeypatch.setenv("FLATPAK_ID", APP_ID)
+    a = link.Link()
+    assert "private folder" in a.start()
+    (runtime / "app" / APP_ID).mkdir(parents=True)
+    assert a.start() == ""
+    monkeypatch.delenv("FLATPAK_ID")
+    assert json.loads(link.send('{"cmd":"ping"}'))["ok"]
+    a.stop()
 
 
 def test_nonsense_gets_an_error_not_a_crash(runtime):

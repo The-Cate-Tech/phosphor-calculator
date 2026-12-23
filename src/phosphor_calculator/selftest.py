@@ -39,6 +39,7 @@ def run_selftest() -> int:
         except Exception as err:
             check("worked steps, in their own process", False, err)
 
+        from PySide6.QtCore import qInstallMessageHandler
         from PySide6.QtGui import QFontDatabase
 
         from .ui import theme
@@ -46,6 +47,7 @@ def run_selftest() -> int:
         from .ui.icons import icon
 
         app = make_app(["selftest"])
+        old = qInstallMessageHandler(lambda kind, where, text: "propagateSizeHints" in text or print("Qt:", text))
         check("fonts", {"Inter", "Phosphor Signs"} <= set(QFontDatabase.families()), theme.ASSETS)
         check("app icon", not app_icon().isNull())
         check("key icons", not icon("ph.backspace").isNull())
@@ -68,6 +70,7 @@ def run_selftest() -> int:
             write_odt(sol, str(odt))
             check("document", odt.stat().st_size > 2000)
         win.close()
+        qInstallMessageHandler(old)
         check("history file", Path(tmp, "data/phosphor-calculator/history.json").exists())
     print(f"Phosphor Calculator {__version__}, Python {sys.version.split()[0]}: " + (f"{bad} FAILED" if bad else "all fine"))
     return 1 if bad else 0

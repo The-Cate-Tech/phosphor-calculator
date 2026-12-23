@@ -10,10 +10,11 @@ basic mode needs, and the wheel is a fraction of the full PySide6.
 
 ## D2. Two packages in one repo: `phosphor_math` and `phosphor_calculator`
 
-`phosphor_math` is the engine: stdlib only, no Qt, no files, no model. Doc Doc and the
-future spreadsheet can import it instead of carrying a second copy of the arithmetic.
-`phosphor_calculator` is the interface. Splitting later would mean two histories; starting
-split costs one extra folder.
+`phosphor_math` is the engine: no Qt, no files, no model. Everyday arithmetic (`basic.py`) uses the
+standard library only; `scientific.py` adds mpmath, and `steps/` adds SymPy, each loaded only when
+it is needed. Doc-Docs and the future spreadsheet can import it instead of carrying a second copy
+of the arithmetic. `phosphor_calculator` is the interface. Splitting later would mean two
+histories; starting split costs one extra folder. A test holds the engine to these imports.
 
 ## D3. Own parser. `eval()`, `exec()`, `compile()` and `ast.literal_eval()` are never used
 
@@ -61,12 +62,13 @@ shown, rounded result (last answer and tape rows) to the exact `Fraction` behind
 the parser substitutes the exact value when it meets that exact number text. A user who
 types the 16 digits by hand also gets the exact value; harmless, and arguably right.
 
-## D8. The letter x is multiplication, from the keyboard only
+## D8. The letter x is multiplication on the display, and a letter in a problem
 
-The brief literally lists "+ - x /". Typing `x` or `X` inserts `×`; the parser accepts
-`x`/`X` so pasted text like `2 x 3` works. **This must be revisited in step 3**: `exp`
-contains an x, and scientific mode may want a variable. Until then basic mode has no
-letters at all, so there is no clash.
+On the main display, typing `x` or `X` inserts `×`, and `2 x 3` works when pasted. Function names
+that hold an x (`exp`) are read as names. In "Solve with steps", x is an unknown, as everyone
+writes it, and `*` or `×` multiplies. Two places, two meanings, because that is what people type in
+each; the display has no unknowns at all, so nothing there is ambiguous. (Revisited in 0.2.0, as
+0.1.0 said it must be.)
 
 ## D9. History is kept on disk by default, capped at 200, and can be switched off
 
@@ -76,34 +78,32 @@ The menu has "Keep history between sessions" (unticking removes the file immedia
 "Clear history". Memory is saved in the same file. Change this default if you would rather
 the calculator start blank; it is one line in `store.py`.
 
-## D10. The scientific arrow does not exist until step 3
+## D10. One arrow on the edge opens the scientific keys
 
-No disabled or dead control is shown (the brief: no greyed-out clutter). The setting that
-remembers the arrow's state is already in `store.py` (D13) so step 3 does not change the
-settings format.
+0.1.0 had no arrow, because a control that does nothing is clutter. 0.2.0 has it: one narrow
+arrow on the left edge of the keypad. It opens a panel beside the keys; the everyday keys do not
+move or change. The window grows by the panel's width and shrinks back. The state is remembered.
 
 ## D11. Commas are thousands separators only when well-formed
 
 `1,000` and `1,234,567.5` are accepted. `1,5`, `1,00` and `12,34,567` are refused with
-"Commas only work as thousands separators (1,000). Use a point for decimals." A comma is
+"Commas only separate thousands (1,000). Use a point for decimals." A comma is
 never read as a decimal point: silently turning `1,5` into 15 or 1.5 is the misread the
 brief warns about. Pasted text with spaces and newlines is cleaned first.
 
-## D12. Icon: two drawings
+## D12. Icon: the suite's dark tile, "P-Calc", two drawings
 
-`data/phosphor-calculator.svg` (256, with "P-Calc" lettering in phosphor green #33ff8a,
-glow from wider fainter strokes, amber power dot) and
-`data/phosphor-calculator-small.svg` (48 px and below: the calculator, the four signs, a
-green "P" and the amber dot). Plain SVG: no filters, no patterns, no text elements, no
-fonts; a test enforces it. PNG renders (16 to 256) are committed in `data/icons/` and
-copied to `src/phosphor_calculator/assets/icons/`; `SOURCES.sha256` proves they match the
-drawings. The four signs are white on dark keys, not the blue accent, for clarity at
-small sizes; the accent is used on the operator keys in the app itself.
+Dennis chose the lettering "P-Calc" (2026-12-18) and later one style for the whole suite: a dark
+rounded tile, the app's object in white lines, the word in phosphor green. 0.2.0 redraws the icon
+that way. `scripts/make-icon.py` draws the lettering from Inter ExtraBold outlines, so the SVG
+needs no font. `phosphor-calculator-small.svg` drops the word at 24 px and below, where it could
+not be read. Plain SVG: no filters, patterns, text elements or fonts; a test enforces it. PNGs from
+16 to 512 are committed, and `SOURCES.sha256` proves they match the drawings.
 
 ## D13. Limits that keep a pasted monster from freezing the window
 
-2000 characters per expression, 5000 digits per number, 100 nested brackets
-(`phosphor_math.basic`). Far beyond everyday use.
+2000 characters per sum, 4000 digits per number, 100 nested brackets, and powers of ten to 10,000
+(`phosphor_math.basic`). Far beyond everyday use. See D23 for why digits are 4000 and not 5000.
 
 ## D14. Fonts: Inter Regular and SemiBold, bundled
 
@@ -119,11 +119,11 @@ the upstream MIT text is kept in `licenses/Phosphor-Icons-MIT.txt`.
 
 ## D16. Layout
 
-Window 360×680 default, minimum 320×560. Order top to bottom: menu bar (menu button,
-memory indicator), tape (stretches), display (previous expression, entry, live preview or
-error), memory row, five key rows, equals key. Each history line is one row: expression
-dim on the left of the result, result bright, both right-aligned and both clickable. Keys
-have fixed heights; spare height goes to the tape.
+Window 376×700 to start, 336×570 at the smallest; the scientific panel adds its own width. Top to
+bottom: menu bar (menu, memory and angle indicators), tape (stretches), display (previous sum,
+entry, live answer or the reason there is none), memory row, five key rows, equals, and the credit
+line (D32). Each history line is one row: the sum dim on the left of the result, the result bright,
+both right-aligned and both clickable. Keys have fixed heights; spare height goes to the tape.
 
 ## D17. The entry font shrinks to fit
 
@@ -139,20 +139,19 @@ ships in PySide6-Addons. Step 5 needs to rasterise PDF pages for a vision model.
 when we get there: add PySide6-Addons (large), or a small PDF library (pypdfium2,
 BSD-3/Apache-2.0, bundles PDFium). Decide at step 5, licence read first.
 
-## D19. Flatpak app ID
+## D19. App ID `io.github.the_cate_tech.PhosphorCalculator`
 
-`io.github.the_cate_tech.PhosphorCalculator`, chosen by Dennis (2026-12-18), tied to the
-current GitHub org name. `setDesktopFileName` uses `FLATPAK_ID` when set, otherwise
-`phosphor-calculator` (install.sh and AppImage). The metainfo file is at
-`packaging/io.github.the_cate_tech.PhosphorCalculator.metainfo.xml`.
+Chosen by Dennis (2026-12-18), tied to the GitHub name. From 0.2.0 it names the menu entry, the
+store listing and the icon in every package, not only the Flatpak, so GNOME matches the window, the
+menu entry and the listing to each other wherever it was installed from. The command stays
+`phosphor-calculator`.
 
-## D20. Plug-in transport: loopback llama-server (not built)
+## D20. The model for reading pictures: a loopback llama-server (not built)
 
-Chosen by Dennis (2026-12-18). The model plug-in will run llama.cpp's `llama-server` on
-127.0.0.1 (or a Unix socket if the build supports it), the same way Phosphor runs models,
-so the model stays loaded between problems. This is the second loopback exception after
-a running Phosphor; both will live in one module, off until the user turns it on, and
-stated in docs/PRIVACY.md.
+Chosen by Dennis (2026-12-18). It will run llama.cpp's `llama-server` on 127.0.0.1, the way
+Phosphor runs models, so the model stays loaded between problems. It will live in one module, off
+until the user turns it on, and docs/PRIVACY.md will say so. Not in 0.2.0: the brief puts it after
+the panel and the worked steps have been tried and found solid.
 
 ## D21. v1 solve-from-file reads equations and expressions, not word problems
 
@@ -166,3 +165,96 @@ This workspace is Ubuntu. `.github/workflows/tests.yml` runs the headless tests 
 Rocky Linux 10, Fedora, Debian and Arch containers on every push. That proves the
 arithmetic, the parser and offscreen window construction on each distro's Python and
 libraries. It does not prove a real desktop session; docs/TESTING.md says so.
+
+## D23. A number may have 4000 digits, because Python refuses to print more than 4300
+
+Found on 2026-12-23. Typing `1e4500` and pressing Enter crashed the sum and then every sum after
+it: Python stops turning very long whole numbers into text, for safety, and the history could no
+longer be saved. The limit is now below Python's own, sizes are judged from the number's bits
+without printing it, and anything larger gets a sentence saying it is too large.
+
+## D24. Two kinds of answer: exact, and close to 50 digits
+
+Whole numbers, fractions and what they lead to stay exact, including where scientific functions
+have exact answers: √16, sin(30), log(1000), 8^(2/3). Everything else is worked to 50 digits with
+mpmath and carried on at that length, and the display says "≈" so the two are never confused.
+Rounding dust is removed where the answer is known to be zero (√2 × √2 − 2 = 0). "Never use
+floats" can't mean "always exact" for sines and logs; it can mean the calculator says which it is.
+
+## D25. The number e has its own sign, ℯ
+
+`2e+3` is how computers write 2000, and also how a person writes "2 times e, plus 3". One text
+can't mean both. The e key and a typed `e` that isn't after a digit give ℯ (U+212F), so 2ℯ + 3 is
+8.43… and 2e+3 is 2000. Inter has no ℯ and no ∛, so `assets/fonts/PhosphorSigns-Regular.ttf`
+carries those two signs, made from Inter's own shapes by `scripts/make-signs-font.py` and under the
+same Open Font License (which is why it has a different name).
+
+## D26. Every step is checked before it is shown
+
+The steps are written by rules in `phosphor_math/steps`, never by a model. After writing them, the
+engine checks each line against the line before (same value, or same solutions), solves the
+problem again on its own, and puts each answer back into the original. If any line fails, the steps
+are thrown away and only the checked answer is shown, saying so. If the answer itself can't be
+confirmed, nothing is shown but the reason. `tests/test_steps.py` sabotages the step writer on
+purpose to prove that a false step and a false answer never reach the screen.
+
+## D27. Worked steps run in a process of their own, with limits
+
+Some short problems have no neat answer and can keep a solver busy for hours. A thread can't be
+stopped; a process can. `python -m phosphor_math.worker` gets the problem on its standard input,
+may use 1.5 GB of memory and 30 seconds of processor time, and is stopped after 12 seconds. The
+window never waits for it, and Stop works at once. The reply is checked before it is used.
+
+## D28. The Phosphor link: a socket file, off by default
+
+The suite's rule for every app (design guide, "Phosphor and local models"): one JSON request per
+line over `$XDG_RUNTIME_DIR/phosphor-calculator.sock`, readable only by its owner, off until
+switched on, with `--tool-schema` listing the tools. It is an AF_UNIX socket: a file, with no
+address and no port. P-Calc offers two tools, `calculate` and `worked_solution`, so a local model
+can hand the arithmetic to an engine instead of guessing. The link can't see the history, the
+memory or the display. `link.py` is the one file allowed to import `socket`, and a test holds it to
+AF_UNIX. In the Flatpak the file is in `$XDG_RUNTIME_DIR/app/<app ID>/`, the only folder a sandbox
+shares.
+
+## D29. Documents carry real formulas, and a picture of each
+
+"Save as document" writes OpenDocument Text with one formula object per line, so Doc-Docs,
+LibreOffice and others can edit them. A program without a formula editor would show an empty
+frame, so every formula also carries a picture at 300 dpi, which is what the format has pictures
+for. Checked in LibreOffice with and without its Math part. Written by hand with the standard
+library: the format is a zip of XML, and it saves a dependency.
+
+## D30. Open brackets are closed for you
+
+`sin(30` and Enter gives 0.5, the way every pocket calculator behaves. The sum on the tape shows
+the brackets it was worked out with, so nothing is hidden. Extra closing brackets are an error.
+
+## D31. Packages: two self-contained, three that use what the system has
+
+- **RPM and AppImage** carry their own Python, Qt and SymPy in one folder, built by
+  `scripts/build-bundle.sh` from pinned, hash-checked files. On RHEL and Rocky 10, PySide6 and
+  SymPy are not in BaseOS or AppStream, and the suite's rule is that a package may require nothing
+  outside those. The cost is size.
+- **.deb and Arch** use the distribution's own Python and Qt, because Debian 13 and Arch have every
+  part. They keep the program in `/usr/share/phosphor-calculator`, not in Python's shared folder, so
+  a new Python version doesn't lose it, and start it with `python3 -I` so nothing from `pip` in a
+  home folder can break it.
+- **Flatpak** brings the same pinned files on the Freedesktop runtime, and asks for a window and
+  nothing else: no network, no files. Saving goes through the desktop's file dialog. Its build
+  downloads only listed, hashed files, the way Flathub asks. Not submitted there: Dennis is
+  waiting until the suite is complete.
+- GitHub never builds release files. They are built on Petra, so the files people download are the
+  ones that were tested (the suite's release policy, 2026-12-21).
+
+## D32. "Phosphor Calculator 0.2.0 · By Dennis Godowsky, a.k.a. Cate-Tech" along the bottom edge
+
+Asked for by Dennis (2026-12-22): name, version and credit, on the top or bottom bar, small and out
+of the way. It is on the bottom edge of both windows, below the keys, where nothing else is. Its
+size follows the window's width so it is never cut off; a test checks three widths. The text comes
+from one place in the code, so the version can't fall behind.
+
+## D33. Two windows share one history file, and the last one closed wins
+
+Known, and left alone in 0.2.0. Merging two histories needs rules about memory and order that
+nobody has asked for. Running a second copy is unusual for a calculator, and nothing is damaged:
+the file is replaced whole.

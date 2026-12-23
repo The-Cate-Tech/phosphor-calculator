@@ -4,5 +4,9 @@ __pycache__/
 build/
 dist/
 .venv/
+vendor/
+repo/
+flatpak-build/
+.flatpak-builder/
 .pytest_cache/
 *.tmp
