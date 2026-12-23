@@ -39,9 +39,11 @@ __all__ = ["CalcError", "evaluate", "MAX_DIGITS", "MAX_LENGTH", "MAX_DEPTH", "MA
 
 # Limits that keep a pasted monster from freezing the window. Far beyond everyday use.
 MAX_LENGTH = 2000   # characters in one expression
-MAX_DIGITS = 5000   # digits in any number on the way to the answer
+MAX_DIGITS = 4000   # digits in any number on the way to the answer (Python itself refuses
+                    # to print a whole number of more than 4300, D23)
 MAX_DEPTH = 100     # brackets inside brackets
-MAX_EXPONENT = 9999 # magnitude of a power of ten
+MAX_EXPONENT = MAX_DIGITS - 1  # magnitude of a power of ten
+_MAX_BITS = MAX_DIGITS * 3322 // 1000
 
 _ADD = "+"
 _SUB = "-\u2212"                # hyphen-minus and the real minus sign
@@ -79,6 +81,8 @@ class _Parser:
     """Percent is carried as a flag: a value marked as a percent is still "10", not 0.1, until
     the operator next to it decides what it means (D6)."""
 
+    _LONE_E = "A power of ten needs digits after the e (1.5e+21)."
+
     def __init__(self, text: str, exact: dict[str, Fraction]):
         self.exact = exact
         self.s = text
@@ -96,7 +100,7 @@ class _Parser:
 
     @staticmethod
     def _check(value: Fraction, pos: int) -> Fraction:
-        if value.numerator.bit_length() > MAX_DIGITS * 4 or value.denominator.bit_length() > MAX_DIGITS * 4:
+        if max(value.numerator.bit_length(), value.denominator.bit_length()) > _MAX_BITS:
             raise CalcError("That number is too large to work with.", pos)
         return value
 
@@ -172,15 +176,12 @@ class _Parser:
             is_pct = False
 
     def _signed(self) -> tuple[Fraction, bool]:
-        ch = self._peek()
-        if ch and ch in _SUB:
+        negative = False
+        while (ch := self._peek()) and (ch in _SUB or ch in _ADD):    # a loop: 2000 minus signs are fine
+            negative ^= ch in _SUB
             self.i += 1
-            value, is_pct = self._signed()
-            return -value, is_pct
-        if ch and ch in _ADD:
-            self.i += 1
-            return self._signed()
-        return self._percent()
+        value, is_pct = self._percent()
+        return (-value if negative else value), is_pct
 
     def _percent(self) -> tuple[Fraction, bool]:
         value, is_pct = self._atom()
@@ -272,13 +273,13 @@ class _Parser:
             while k < len(s) and s[k] in _DIGITS:
                 k += 1
             if k == j:
-                raise CalcError("A power of ten needs digits after the e (1.5e+21).", self.i)
+                raise CalcError(self._LONE_E, self.i)
             power = int(s[j:k])
             if power > MAX_EXPONENT:
                 raise CalcError("That number is too large to work with.", start)
             value = value / Fraction(10) ** power if neg else value * Fraction(10) ** power
             self.i = k
         if self.exact:
-            shown = s[start:self.i].replace(",", "").replace("E", "e")
+            shown = s[start:self.i].replace(",", "").replace("E", "e").replace("\u2212", "-")
             value = self.exact.get(shown, value)
         return self._check(value, start)

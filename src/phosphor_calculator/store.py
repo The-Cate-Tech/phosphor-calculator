@@ -76,6 +76,8 @@ def save_settings(settings: dict) -> bool:
 
 
 def _to_text(value: Fraction) -> str:
+    if value.numerator.bit_length() + value.denominator.bit_length() > EXACT_TEXT_LIMIT * 4:
+        return "?" * (EXACT_TEXT_LIMIT + 1)      # too long to keep, and Python can't print it (D23)
     return f"{value.numerator}/{value.denominator}"
 
 

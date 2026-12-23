@@ -35,10 +35,13 @@ def is_exact_decimal(value: Fraction) -> bool:
 def _round_to(value: Fraction, digits: int) -> tuple[int, int]:
     """|value| as (mantissa, exponent): mantissa has `digits` digits, value ~ mantissa * 10**exponent."""
     v = abs(value)
-    # exponent of the leading digit
-    e = len(str(v.numerator)) - len(str(v.denominator))
-    if v < Fraction(10) ** e:
+    # exponent of the leading digit: a good guess from the sizes, then put right. Counting
+    # digits with len(str(n)) would crash on very long numbers (D23).
+    e = (v.numerator.bit_length() - v.denominator.bit_length()) * 30103 // 100000
+    while v < Fraction(10) ** e:
         e -= 1
+    while v >= Fraction(10) ** (e + 1):
+        e += 1
     shift = digits - 1 - e
     scaled = v * Fraction(10) ** shift
     m = round(scaled)                 # Fraction.__round__ is round-half-even, exactly
@@ -55,9 +58,12 @@ def _digits(value: Fraction) -> tuple[str, int, bool]:
         d = v.denominator
         k = max(_count(d, 2), _count(d, 5))
         m = v.numerator * 10 ** k // d
-        digits = str(m)
-        if len(digits.rstrip("0") or "0") <= 60:
-            exp = -k
+        exp = -k
+        while m.bit_length() > 256 and m % 10 ** 32 == 0:
+            m //= 10 ** 32
+            exp += 32
+        digits = str(m) if m.bit_length() <= 512 else ""
+        if digits and len(digits.rstrip("0") or "0") <= 60:
             stripped = digits.rstrip("0") or "0"
             exp += len(digits) - len(stripped)
             return stripped, exp, True
