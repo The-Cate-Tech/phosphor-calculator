@@ -26,14 +26,26 @@ It does not read equations from photos or scans yet. That comes next ([docs/ROAD
 
 ## Install
 
-Everything is on the [releases page](https://github.com/The-Cate-Tech/phosphor-calculator/releases).
-Check a download with `sha256sum -c SHA256SUMS --ignore-missing`.
+### Rocky, RHEL and Alma 10, and Fedora: GNOME Software or dnf
 
-**Rocky, RHEL, AlmaLinux 10 and Fedora**
+Add the Phosphor repository once. It is signed, and updates then arrive with your system's own:
 
 ```bash
-sudo dnf install ./phosphor-calculator-0.2.0-1.el10.x86_64.rpm
+sudo dnf install https://the-cate-tech.github.io/phosphor-packages/phosphor-repo.rpm
 ```
+
+Then open **Software** and search for **Phosphor**, or run:
+
+```bash
+sudo dnf install phosphor-calculator
+```
+
+More about the repository: [phosphor-packages](https://github.com/The-Cate-Tech/phosphor-packages).
+
+### Everything else
+
+These files are on the [releases page](https://github.com/The-Cate-Tech/phosphor-calculator/releases)
+once a version is released. Check a download with `sha256sum -c SHA256SUMS --ignore-missing`.
 
 **Debian 13 and newer**
 

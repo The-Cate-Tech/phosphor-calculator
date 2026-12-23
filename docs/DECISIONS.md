@@ -268,3 +268,13 @@ a white bar over a dark calculator (seen in GNOME 49 on Rocky 10.3). P-Calc uses
 takes the app's colours. The cost: square corners, and minimize and maximize buttons even where
 GNOME is set to hide them. `QT_WAYLAND_DECORATION=adwaita phosphor-calculator` brings the other one
 back. KDE and X11 draw their own title bars and ignore all of this.
+
+## D35. The RPM reaches people through the Phosphor repository
+
+One signed repository, `phosphor-packages`, serves every Phosphor app, so P-Calc shows up in GNOME
+Software beside the others and updates with the system. Dennis put this first (2026-12-23), ahead
+of the other packages. Until 0.2.0 has a release page, the unsigned RPM and its `SHA256SUMS` are on
+the branch `rpm-0.2.0`, where the repository's tool finds them. The tool checks the RPM against the
+suite's store standards, signs a copy with a key that exists only on Dennis's computer, and serves
+that copy. GitHub signs nothing. A version already in the repository is never replaced: a fix gets a
+new version number.
